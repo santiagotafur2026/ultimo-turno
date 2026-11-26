@@ -127,10 +127,13 @@ func _construir_pasos() -> void:
 		{
 			"titulo": "¿De qué trata?",
 			"ilustracion": "sala",
-			"texto": "Estás dentro de una [b]sala de control[/b], en primera persona.\n\n"
-				+ "En las cuatro esquinas hay un panel con su propio dial y su temperatura:\n"
-				+ "• [b]⚡ Energía[/b]\n• [b]❄ Refrigeración[/b]\n• [b]📡 Comunicaciones[/b]\n• [b]🫁 Soporte Vital[/b]\n\n"
-				+ "Los cuatro se [b]calientan solos[/b] sin parar. Tu trabajo es mantenerlos en marcha.",
+			"texto": "Estás dentro de la instalación subterránea [b]Protocolo de Contención[/b], en primera persona.\n\n"
+				+ "Los cuatro paneles críticos están distribuidos estratégicamente por los diferentes sectores:\n"
+				+ "• [b]⚡ Energía[/b] — Sector 02: Cámara del Reactor (Norte)\n"
+				+ "• [b]🫁 Soporte Vital[/b] — Sector 03: Subestación Eléctrica (Este)\n"
+				+ "• [b]❄ Refrigeración[/b] — Sector 04: Complejo Criogénico (Oeste)\n"
+				+ "• [b]📡 Comunicaciones[/b] — Sector 05: Sala de Seguridad (Sur)\n\n"
+				+ "Los cuatro se [b]calientan solos[/b] sin parar. Utiliza los corredores y atajos para desplazarte y mantenerlos en marcha.",
 		},
 		{
 			"titulo": "Objetivo principal",

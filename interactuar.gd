@@ -16,7 +16,7 @@ signal golpe_parasito_ejecutado(panel: Node3D, exito: bool)
 signal extintor_disparado(cargas_restantes: int, panel: Node3D)
 signal herramienta_cambiada(tipo_herramienta: int)
 
-@export var alcance: float = 1.6
+@export var alcance: float = 2.0
 @onready var pj: CharacterBody3D = get_parent()
 
 var tiempo_reinicio: float = 0.0
@@ -150,6 +150,13 @@ func _physics_process(delta: float) -> void:
 		else:
 			panel_desenfocado.emit()
 	
+	# --- Paneles de seguridad de puertas ---
+	if obj != null and obj.is_in_group("paneles_acceso"):
+		_detener_enfriamiento()
+		if Input.is_action_just_pressed("reiniciar") and obj.has_method("interactuar_con_jugador"):
+			obj.interactuar_con_jugador(pj)
+		return
+
 	# --- Interacción con estaciones de herramienta en la pared ---
 	if obj != null and obj.is_in_group("estaciones_herramienta"):
 		if Input.is_action_just_pressed("reiniciar"):

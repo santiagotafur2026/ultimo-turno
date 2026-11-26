@@ -467,6 +467,15 @@ func _on_panel_enfocado(panel: Node3D) -> void:
 	lbl_feedback.visible = false
 	if contenedor_skill != null:
 		contenedor_skill.visible = false
+
+	if panel.is_in_group("paneles_acceso"):
+		var nombre_puerta := str(panel.get("nombre_puerta"))
+		lbl_panel_titulo.text = "PANEL DE SEGURIDAD // %s" % nombre_puerta.to_upper()
+		lbl_panel_titulo.add_theme_color_override("font_color", COL_NARANJA)
+		lbl_tecla.text = " [ E ] "
+		lbl_accion.text = "Completa el protocolo para desbloquear la puerta"
+		color_reticula_actual = COL_NARANJA
+		return
 	
 	if panel.is_in_group("estaciones_herramienta"):
 		var nom = panel.get("nombre_item") if "nombre_item" in panel else "Herramienta"
