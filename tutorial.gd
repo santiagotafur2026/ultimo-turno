@@ -158,11 +158,23 @@ func _construir_pasos() -> void:
 				+ "[b]Shift[/b]: correr\n"
 				+ "[b]Clic izquierdo[/b] (mantener): enfriar el panel cercano\n"
 				+ "[b]Clic derecho[/b] (mantener): apuntar / acercar la vista\n"
-				+ "[b]E[/b] (mantener): reiniciar un panel apagado / recoger herramienta\n"
+				+ "[b]E[/b] (pulsar): recoger o devolver herramienta; abrir paneles de acceso\n"
+				+ "[b]E[/b] (mantener): reiniciar un panel apagado\n"
 				+ "[b]Q[/b]: usar herramienta equipada (llave inglesa o extintor)\n"
 				+ "[b]F[/b]: pedir ayuda por radio\n"
 				+ "[b]Enter[/b]: reintentar cuando termina la partida\n"
 				+ "[b]Esc[/b]: liberar el cursor del ratón",
+		},
+		{
+			"titulo": "Accesos y atajos",
+			"ilustracion": "mecanicas",
+			"texto": "Las puertas de los sectores tienen [b]paneles de seguridad[/b]. Acércate a uno y pulsa [b]E[/b] para iniciar su protocolo.\n\n"
+				+ "Los controles pueden pedir:\n"
+				+ "• repetir una [b]secuencia numérica[/b], de colores o símbolos;\n"
+				+ "• girar pistas para completar un [b]circuito[/b];\n"
+				+ "• ajustar canales de [b]energía[/b];\n"
+				+ "• resolver operaciones para introducir un [b]código[/b].\n\n"
+				+ "Al superar el protocolo, la puerta queda habilitada. Mantente fuera de su zona hasta que se abra por completo. Después se cerrará sola.",
 		},
 		{
 			"titulo": "Mecánicas básicas",
@@ -214,7 +226,7 @@ func _construir_pasos() -> void:
 				+ "• Usa la [b]purga crítica[/b] para bajar temperatura rápido cuando el panel está en zona peligrosa.\n\n"
 				+ "• [b]Elimina las sanguijuelas[/b] antes de que bloqueen el panel demasiado tiempo.\n\n"
 				+ "• Reserva el [b]extintor[/b] para situaciones críticas; úsalo con cabeza.\n\n"
-				+ "• [b]F[/b] pide un soplado de emergencia (−20° a todos) — solo se puede usar [b]una vez[/b].",
+				+ "• [b]F[/b] pide un soplado de emergencia (−25° a todos los paneles activos) — solo se puede usar [b]una vez[/b].",
 		},
 		{
 			"titulo": "Qué debes evitar",
@@ -222,6 +234,9 @@ func _construir_pasos() -> void:
 			"texto": R + "Perderás" + FIN + " si ocurre alguna de estas cosas:\n\n"
 				+ "• [b]Sala colapsada:[/b] cada panel que se apaga resta integridad. Al llegar a 0, se acaba.\n\n"
 				+ "• [b]Aire agotado:[/b] con Soporte Vital apagado tu vida baja sin parar.\n\n"
+				+ "• [b]Energía caída:[/b] se apaga la iluminación principal y queda la luz roja de emergencia.\n\n"
+				+ "• [b]Refrigeración caída:[/b] todos los paneles reciben una sobretasa adicional de calor.\n\n"
+				+ "• [b]Comunicaciones caídas:[/b] los diales pierden la señal y no podrás pedir ayuda por radio.\n\n"
 				+ "• [b]Fallo de purga crítica[/b] en mal momento: el aturdimiento puede costarte un panel.\n\n"
 				+ "• Dejar que se calienten todos a la vez: solo puedes enfriar el panel más cercano.",
 		},

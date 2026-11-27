@@ -41,9 +41,13 @@ func _ready() -> void:
 	actualizar_interfaz_diegética()
 
 func _physics_process(delta: float) -> void:
-	_tiempo_visual += delta
+	var delta_panel := delta
+	if not get_tree().get_nodes_in_group("puertas_abriendose").is_empty():
+		delta_panel *= PuertaAcceso.FACTOR_PROGRESION_APERTURA
+
+	_tiempo_visual += delta_panel
 	if not apagado:
-		calor += (tasa_generacion + tasa_extra) * delta
+		calor += (tasa_generacion + tasa_extra) * delta_panel
 		if calor >= 100.0:
 			calor = 100.0
 			apagado = true
@@ -59,7 +63,7 @@ func _physics_process(delta: float) -> void:
 	
 	# Parpadeo del LED cuando esta en estado critico
 	if apagado or calor >= 90.0:
-		_parpadear_led(delta)
+		_parpadear_led(delta_panel)
 	_actualizar_efectos_visuales()
 
 func _configurar_identidad_visual() -> void:
@@ -80,9 +84,9 @@ func _configurar_identidad_visual() -> void:
 		return
 
 	var material_consola := StandardMaterial3D.new()
-	material_consola.albedo_color = Color(0.09, 0.12, 0.15)
-	material_consola.metallic = 0.58
-	material_consola.roughness = 0.38
+	material_consola.albedo_color = Color(0.15, 0.18, 0.2)
+	material_consola.metallic = 0.35
+	material_consola.roughness = 0.52
 	var mesa := consola.get_node_or_null("Mesa") as MeshInstance3D
 	var tablero := consola.get_node_or_null("Tablero") as MeshInstance3D
 	if mesa != null:

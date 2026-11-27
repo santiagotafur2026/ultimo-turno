@@ -182,13 +182,15 @@ func _dibujar_controles() -> void:
 		["CLIC IZQ.", 80.0, "Enfriar (mantener)"],
 		["CLIC DER.", 80.0, "Apuntar (zoom)"],
 		["E", 34.0, "Reiniciar (mantener)"],
+		["E", 34.0, "Acceso / herramienta"],
+		["Q", 34.0, "Usar herramienta"],
 		["F", 34.0, "Pedir ayuda por radio"],
 	]
 	for f in filas:
 		var ancho_tecla: float = f[1]
 		_tecla(Rect2(20, y, ancho_tecla, 30), f[0], 12 if ancho_tecla > 40.0 else 16)
 		_texto(Vector2(20.0 + ancho_tecla + 14.0, y + 21), f[2], 16, COL_TEXTO)
-		y += 38.0
+		y += 32.0
 
 func _dibujar_mecanicas() -> void:
 	_dial(Vector2(size.x * 0.5, size.y * 0.36), minf(size.x, size.y) * 0.26, 62.0)

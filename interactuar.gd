@@ -15,6 +15,7 @@ signal skill_check_resultado(exito: bool, panel: Node3D)
 signal golpe_parasito_ejecutado(panel: Node3D, exito: bool)
 signal extintor_disparado(cargas_restantes: int, panel: Node3D)
 signal herramienta_cambiada(tipo_herramienta: int)
+signal evento_herramienta_puntuable(evento: StringName, panel: Node3D)
 
 @export var alcance: float = 2.0
 @onready var pj: CharacterBody3D = get_parent()
@@ -238,7 +239,9 @@ func _ejecutar_golpe_llave(obj: Node3D) -> void:
 	if obj != null and obj.get("tiene_sanguijuela") == true:
 		var sang = obj.get("sanguijuela_instancia")
 		if sang != null and sang.has_method("recibir_golpe"):
-			sang.recibir_golpe()
+			var eliminada: bool = sang.recibir_golpe()
+			if eliminada:
+				evento_herramienta_puntuable.emit(&"parasito_eliminado", obj)
 			golpe_parasito_ejecutado.emit(obj, true)
 			return
 	golpe_parasito_ejecutado.emit(obj, false)
@@ -259,9 +262,12 @@ func _disparar_extintor(obj: Node3D) -> void:
 	# Enfriamiento masivo instantáneo (-35°C)
 	if obj != null and obj.get("apagado") != true:
 		if "calor" in obj:
+			var calor_anterior: float = obj.calor
 			obj.calor = maxf(0.0, obj.calor - 35.0)
 			if obj.has_method("actualizar_interfaz_diegética"):
 				obj.actualizar_interfaz_diegética()
+			if obj.calor < calor_anterior:
+				evento_herramienta_puntuable.emit(&"extintor_efectivo", obj)
 			_emitir_impacto_co2(obj)
 		print(">>> [EXTINTOR] Ráfaga de CO₂ aplicada a %s (-35°C). Cargas restantes: %d <<<" % [obj.name, cargas_extintor])
 	else:
@@ -355,9 +361,12 @@ func _evaluar_purga_al_soltar(obj: Node3D) -> void:
 	if en_zona:
 		# ¡PURGA EXITOSA! (-30°C de golpe)
 		if "calor" in obj:
+			var calor_anterior: float = obj.calor
 			obj.calor = maxf(0.0, obj.calor - 30.0)
 			if obj.has_method("actualizar_interfaz_diegética"):
 				obj.actualizar_interfaz_diegética()
+			if obj.calor < calor_anterior:
+				evento_herramienta_puntuable.emit(&"purga_correcta", obj)
 		
 		var cam = get_viewport().get_camera_3d()
 		if cam and cam.has_method("sacudir"):

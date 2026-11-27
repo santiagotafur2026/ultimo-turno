@@ -5,6 +5,7 @@ const COL_FONDO := Color(0.018, 0.035, 0.052, 0.92)
 const COL_BORDE := Color(0.18, 0.32, 0.38, 0.84)
 const COL_VERDE := Color(0.2, 0.78, 0.72)
 const COL_NARANJA := Color(0.96, 0.57, 0.22)
+const COL_AMARILLO := Color(1.0, 0.78, 0.2)
 const COL_ROJO := Color(0.9, 0.24, 0.2)
 const COL_CIAN := Color(0.36, 0.78, 0.94)
 const COL_TEXTO := Color(0.89, 0.95, 0.98)
@@ -52,6 +53,18 @@ var lbl_radio_estado: Label
 
 # Flechas perimetrales
 var contenedor_flechas: Control
+var flecha_borde_objetivo: TextureRect
+
+# Navegación prioritaria de emergencias
+var gestor_prioridad: GestorPrioridadEmergencias
+var panel_navegacion: PanelContainer
+var flecha_navegacion: TextureRect
+var lbl_nav_prioridad: Label
+var lbl_nav_mensaje: Label
+var lbl_nav_distancia: Label
+var lbl_nav_eta: Label
+var barra_nav_riesgo: ProgressBar
+var estado_navegacion: Dictionary = {}
 
 # Estado interno
 var panel_enfocado: Node3D = null
@@ -77,6 +90,7 @@ func _construir_interfaz() -> void:
 	add_child(raiz)
 	
 	_crear_cabecera_objetivo()
+	_crear_navegacion_emergencia()
 	_crear_aviso_sanguijuela()
 	_crear_reticula_y_accion()
 	_crear_telemetria_inferior()
@@ -342,7 +356,7 @@ func _crear_telemetria_inferior() -> void:
 	vbox.add_child(panel_radio)
 	
 	lbl_radio_estado = Label.new()
-	lbl_radio_estado.text = "📻 [F] AUXILIO POR RADIO: DISPONIBLE (Soplado térmico general de -20°C)"
+	lbl_radio_estado.text = "📻 [F] AUXILIO POR RADIO: DISPONIBLE (Soplado térmico general de -25°C)"
 	lbl_radio_estado.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl_radio_estado.add_theme_color_override("font_color", COL_CIAN)
 	lbl_radio_estado.add_theme_font_size_override("font_size", 12)
@@ -354,6 +368,97 @@ func _crear_capa_flechas() -> void:
 	contenedor_flechas.set_anchors_preset(Control.PRESET_FULL_RECT)
 	contenedor_flechas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	raiz.add_child(contenedor_flechas)
+	flecha_borde_objetivo = TextureRect.new()
+	flecha_borde_objetivo.name = "FlechaObjetivoPrioritario"
+	flecha_borde_objetivo.custom_minimum_size = Vector2(44, 44)
+	flecha_borde_objetivo.size = Vector2(44, 44)
+	flecha_borde_objetivo.pivot_offset = Vector2(22, 22)
+	flecha_borde_objetivo.texture = _crear_textura_flecha()
+	flecha_borde_objetivo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	flecha_borde_objetivo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	flecha_borde_objetivo.visible = false
+	contenedor_flechas.add_child(flecha_borde_objetivo)
+
+func _crear_navegacion_emergencia() -> void:
+	panel_navegacion = PanelContainer.new()
+	panel_navegacion.name = "NavegacionEmergencia"
+	panel_navegacion.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	panel_navegacion.position = Vector2(20, 112)
+	panel_navegacion.custom_minimum_size = Vector2(360, 0)
+	panel_navegacion.size = Vector2(360, 150)
+	panel_navegacion.visible = false
+	panel_navegacion.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel_navegacion.add_theme_stylebox_override(
+		"panel", _crear_estilo_panel(Color(0.018, 0.035, 0.052, 0.94), COL_BORDE, 6, 2))
+	raiz.add_child(panel_navegacion)
+
+	var fila := HBoxContainer.new()
+	fila.add_theme_constant_override("separation", 12)
+	fila.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel_navegacion.add_child(fila)
+
+	flecha_navegacion = TextureRect.new()
+	flecha_navegacion.name = "FlechaNavegacion"
+	flecha_navegacion.custom_minimum_size = Vector2(48, 48)
+	flecha_navegacion.pivot_offset = Vector2(24, 24)
+	flecha_navegacion.texture = _crear_textura_flecha()
+	flecha_navegacion.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	flecha_navegacion.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fila.add_child(flecha_navegacion)
+
+	var detalles := VBoxContainer.new()
+	detalles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	detalles.add_theme_constant_override("separation", 3)
+	detalles.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fila.add_child(detalles)
+
+	lbl_nav_prioridad = Label.new()
+	lbl_nav_prioridad.add_theme_font_size_override("font_size", 12)
+	detalles.add_child(lbl_nav_prioridad)
+
+	lbl_nav_mensaje = Label.new()
+	lbl_nav_mensaje.add_theme_font_size_override("font_size", 16)
+	lbl_nav_mensaje.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	detalles.add_child(lbl_nav_mensaje)
+
+	var fila_datos := HBoxContainer.new()
+	fila_datos.add_theme_constant_override("separation", 14)
+	fila_datos.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	detalles.add_child(fila_datos)
+
+	lbl_nav_distancia = Label.new()
+	lbl_nav_distancia.add_theme_color_override("font_color", COL_TEXTO)
+	lbl_nav_distancia.add_theme_font_size_override("font_size", 12)
+	fila_datos.add_child(lbl_nav_distancia)
+
+	lbl_nav_eta = Label.new()
+	lbl_nav_eta.add_theme_color_override("font_color", COL_TEXTO_MUTED)
+	lbl_nav_eta.add_theme_font_size_override("font_size", 12)
+	fila_datos.add_child(lbl_nav_eta)
+
+	barra_nav_riesgo = ProgressBar.new()
+	barra_nav_riesgo.custom_minimum_size = Vector2(0, 8)
+	barra_nav_riesgo.min_value = 0.0
+	barra_nav_riesgo.max_value = 100.0
+	barra_nav_riesgo.show_percentage = false
+	barra_nav_riesgo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	barra_nav_riesgo.add_theme_stylebox_override(
+		"background", _crear_estilo_panel(Color(0.07, 0.09, 0.11), Color.TRANSPARENT, 3, 0))
+	barra_nav_riesgo.add_theme_stylebox_override(
+		"fill", _crear_estilo_panel(COL_NARANJA, COL_NARANJA, 3, 0))
+	detalles.add_child(barra_nav_riesgo)
+
+func _crear_textura_flecha() -> ImageTexture:
+	var imagen := Image.create(48, 48, false, Image.FORMAT_RGBA8)
+	imagen.fill(Color.TRANSPARENT)
+	for y in range(48):
+		var ancho_cabeza := int(float(y) * 0.9) if y <= 22 else 0
+		for x in range(48):
+			var dentro_cabeza: bool = y <= 22 and abs(x - 24) <= ancho_cabeza
+			var dentro_mango: bool = y >= 18 and abs(x - 24) <= 4
+			if dentro_cabeza or dentro_mango:
+				imagen.set_pixel(x, y, Color.WHITE)
+	return ImageTexture.create_from_image(imagen)
 
 func _crear_estilo_panel(fondo: Color, borde: Color, radio: int, ancho_borde: int) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
@@ -377,6 +482,12 @@ func _conectar_sistemas() -> void:
 		game_manager.partida_terminada.connect(_on_partida_terminada)
 		game_manager.amenaza_inminente.connect(_on_amenaza_inminente)
 		game_manager.sanguijuela_aparecida.connect(_on_sanguijuela_aparecida)
+
+		gestor_prioridad = GestorPrioridadEmergencias.new()
+		gestor_prioridad.name = "GestorPrioridadEmergencias"
+		add_child(gestor_prioridad)
+		gestor_prioridad.objetivo_actualizado.connect(_on_objetivo_emergencia_actualizado)
+		gestor_prioridad.configurar(game_manager)
 	
 	camara = get_viewport().get_camera_3d()
 	
@@ -413,7 +524,71 @@ func _process(delta: float) -> void:
 			aviso_parasito.position.x = raiz.size.x * 0.5 - 260.0
 	_actualizar_telemetria_y_alertas()
 	_actualizar_flechas_perimetrales()
+	_actualizar_orientacion_navegacion()
 	reticula_draw.queue_redraw()
+
+func _on_objetivo_emergencia_actualizado(estado: Dictionary) -> void:
+	estado_navegacion = estado
+	if estado.is_empty():
+		panel_navegacion.visible = false
+		flecha_borde_objetivo.visible = false
+		return
+
+	panel_navegacion.visible = true
+	var prioridad := int(estado["prioridad"])
+	var color := _color_prioridad(prioridad)
+	var distancia := float(estado["distancia"])
+	var nombre := str(estado["nombre"])
+	var mensaje := str(estado["mensaje"])
+
+	lbl_nav_prioridad.text = "%s  //  %s" % [str(estado["prioridad_texto"]), nombre]
+	lbl_nav_prioridad.add_theme_color_override("font_color", color)
+	lbl_nav_mensaje.text = "HAS LLEGADO AL PANEL" if distancia <= _distancia_llegada() else mensaje
+	lbl_nav_mensaje.add_theme_color_override("font_color", COL_TEXTO)
+	lbl_nav_distancia.text = "DISTANCIA  %.1f m" % distancia
+	if bool(estado["apagado"]):
+		lbl_nav_eta.text = "COLAPSADO"
+	elif bool(estado["eta_disponible"]):
+		lbl_nav_eta.text = "COLAPSO EST.  %.0f s" % float(estado["segundos_colapso"])
+	else:
+		lbl_nav_eta.text = "COLAPSO EST.  —"
+	barra_nav_riesgo.value = float(estado["temperatura"])
+
+	var estilo_panel := panel_navegacion.get_theme_stylebox("panel") as StyleBoxFlat
+	if estilo_panel != null:
+		estilo_panel.border_color = color
+	var estilo_barra := barra_nav_riesgo.get_theme_stylebox("fill") as StyleBoxFlat
+	if estilo_barra != null:
+		estilo_barra.bg_color = color
+	flecha_navegacion.modulate = color
+	flecha_navegacion.visible = distancia > _distancia_llegada()
+
+func _color_prioridad(prioridad: int) -> Color:
+	match prioridad:
+		GestorPrioridadEmergencias.Prioridad.CRITICO:
+			return COL_ROJO
+		GestorPrioridadEmergencias.Prioridad.ALTO:
+			return COL_NARANJA
+		GestorPrioridadEmergencias.Prioridad.PREVENTIVO:
+			return COL_AMARILLO
+	return COL_VERDE
+
+func _distancia_llegada() -> float:
+	if interactuador != null and "alcance" in interactuador:
+		return float(interactuador.get("alcance"))
+	return 2.0
+
+func _actualizar_orientacion_navegacion() -> void:
+	if estado_navegacion.is_empty() or camara == null:
+		return
+	var panel := estado_navegacion["panel"] as Node3D
+	if panel == null or not is_instance_valid(panel):
+		return
+	var posicion_local := camara.to_local(panel.global_position)
+	var direccion := Vector2(posicion_local.x, posicion_local.z)
+	if direccion.length_squared() <= 0.001:
+		return
+	flecha_navegacion.rotation = direccion.angle() + PI * 0.5
 
 # ------------------------------------------------------------- Dibujo Retícula
 func _on_reticula_draw() -> void:
@@ -469,11 +644,22 @@ func _on_panel_enfocado(panel: Node3D) -> void:
 		contenedor_skill.visible = false
 
 	if panel.is_in_group("paneles_acceso"):
+		if panel.has_method("puede_interactuar") and not bool(panel.call("puede_interactuar")):
+			_on_panel_desenfocado()
+			return
+		var callback_estado_puerta := Callable(self, "_on_estado_puerta_cambiado").bind(panel)
+		if panel.has_signal("estado_puerta_cambiado") \
+				and not panel.is_connected("estado_puerta_cambiado", callback_estado_puerta):
+			panel.connect("estado_puerta_cambiado", callback_estado_puerta)
 		var nombre_puerta := str(panel.get("nombre_puerta"))
-		lbl_panel_titulo.text = "PANEL DE SEGURIDAD // %s" % nombre_puerta.to_upper()
+		if panel.get("desbloqueada") == true:
+			lbl_panel_titulo.text = "ACCESO HABILITADO // %s" % nombre_puerta.to_upper()
+			lbl_accion.text = "Pulsa para abrir la puerta"
+		else:
+			lbl_panel_titulo.text = "PANEL DE SEGURIDAD // %s" % nombre_puerta.to_upper()
+			lbl_accion.text = "Completa el protocolo para desbloquear la puerta"
 		lbl_panel_titulo.add_theme_color_override("font_color", COL_NARANJA)
 		lbl_tecla.text = " [ E ] "
-		lbl_accion.text = "Completa el protocolo para desbloquear la puerta"
 		color_reticula_actual = COL_NARANJA
 		return
 	
@@ -518,6 +704,19 @@ func _on_panel_enfocado(panel: Node3D) -> void:
 		lbl_tecla.text = " [ 🖱 CLIC IZQ ] "
 		lbl_accion.text = "Mantén presionado para enfriar"
 		color_reticula_actual = COL_VERDE if calor < 50.0 else (COL_NARANJA if calor < 90.0 else COL_ROJO)
+
+func _on_estado_puerta_cambiado(_estado: int, puerta: Node3D) -> void:
+	if puerta != panel_enfocado:
+		return
+	if puerta.has_method("puede_interactuar") and bool(puerta.call("puede_interactuar")):
+		return
+	panel_enfocado = null
+	caja_accion.visible = false
+	contenedor_progreso.visible = false
+	lbl_feedback.visible = false
+	if contenedor_skill != null:
+		contenedor_skill.visible = false
+	color_reticula_actual = Color(1, 1, 1, 0.4)
 
 func _on_panel_desenfocado() -> void:
 	panel_enfocado = null
@@ -693,7 +892,7 @@ func _actualizar_telemetria_y_alertas() -> void:
 		lbl_radio_estado.text = "📻 [F] AUXILIO POR RADIO: SIN SEÑAL (Comunicaciones colapsadas)"
 		lbl_radio_estado.add_theme_color_override("font_color", COL_ROJO)
 	else:
-		lbl_radio_estado.text = "📻 [F] AUXILIO POR RADIO: DISPONIBLE (Soplado general de -20°C a toda la sala)"
+		lbl_radio_estado.text = "📻 [F] AUXILIO POR RADIO: DISPONIBLE (Soplado general de -25°C a toda la sala)"
 		lbl_radio_estado.add_theme_color_override("font_color", COL_CIAN)
 	
 	# Actualizar el Banner de Objetivo Dinamico segun situacion
@@ -743,63 +942,46 @@ func _actualizar_mensaje_objetivo(hay_apagado: bool, p_apagado: Node, peor_calor
 
 # ------------------------------------------------ Flechas Perimetrales de Guía
 func _actualizar_flechas_perimetrales() -> void:
-	# Limpiar flechas anteriores
-	for hijo in contenedor_flechas.get_children():
-		hijo.queue_free()
-	
-	if camara == null or game_manager == null:
+	if camara == null or estado_navegacion.is_empty():
+		flecha_borde_objetivo.visible = false
 		return
-	
+
+	var panel := estado_navegacion["panel"] as Node3D
+	if panel == null or not is_instance_valid(panel) \
+			or float(estado_navegacion["distancia"]) <= _distancia_llegada():
+		flecha_borde_objetivo.visible = false
+		return
+
+	var posicion_panel := panel.global_position + Vector3(0, 1.2, 0)
+	var detras := camara.is_position_behind(posicion_panel)
+	var posicion_2d := camara.unproject_position(posicion_panel)
 	var rect_pantalla := raiz.get_viewport_rect()
 	var centro_pantalla := rect_pantalla.size * 0.5
-	var margen_borde := 40.0
 	
-	for p in game_manager.paneles:
-		var calor: float = p.get("calor") if "calor" in p else 0.0
-		var apagado: bool = p.get("apagado") if "apagado" in p else false
-		
-		# Solo mostramos flechas de amenaza para paneles que esten criticos o apagados
-		if not apagado and calor < 90.0:
-			continue
-		
-		var pos_panel: Vector3 = p.global_position + Vector3(0, 1.2, 0)
-		var detras := camara.is_position_behind(pos_panel)
-		var pos_2d := camara.unproject_position(pos_panel)
-		
-		var fuera_pantalla := detras or pos_2d.x < 60 or pos_2d.x > rect_pantalla.size.x - 60 or pos_2d.y < 60 or pos_2d.y > rect_pantalla.size.y - 60
-		
-		if fuera_pantalla:
-			# Calcular direccion desde el centro hacia el objeto
-			var dir: Vector2
-			if detras:
-				# Si esta atras, invertir para que la flecha apunte correctamente hacia atras/lados
-				var local := camara.to_local(pos_panel)
-				dir = Vector2(local.x, -local.y).normalized()
-			else:
-				dir = (pos_2d - centro_pantalla).normalized()
-			
-			if dir.length_squared() < 0.001:
-				dir = Vector2.DOWN
-			
-			# Proyectar direccion al perimetro de la pantalla
-			var distancia_x = (rect_pantalla.size.x * 0.5) - margen_borde
-			var distancia_y = (rect_pantalla.size.y * 0.5) - margen_borde
-			var factor = minf(distancia_x / absf(dir.x) if absf(dir.x) > 0.001 else 9999.0, distancia_y / absf(dir.y) if absf(dir.y) > 0.001 else 9999.0)
-			var pos_flecha = centro_pantalla + (dir * factor)
-			
-			var etiqueta_flecha := Label.new()
-			var icono = p.get("icono") if "icono" in p else "⚠"
-			var estado_txt = "APAGADO" if apagado else "%.0f°C" % calor
-			etiqueta_flecha.text = "▲\n%s %s" % [icono, estado_txt]
-			etiqueta_flecha.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			etiqueta_flecha.add_theme_color_override("font_color", COL_ROJO)
-			etiqueta_flecha.add_theme_font_size_override("font_size", 12)
-			etiqueta_flecha.position = pos_flecha - Vector2(40, 20)
-			
-			# Rotar el icono de flecha apuntando hacia el borde
-			var parpadeo = int(Time.get_ticks_msec() / 200) % 2 == 0
-			etiqueta_flecha.modulate.a = 1.0 if parpadeo else 0.4
-			contenedor_flechas.add_child(etiqueta_flecha)
+	var fuera_pantalla := detras or posicion_2d.x < 60 or posicion_2d.x > rect_pantalla.size.x - 60 \
+		or posicion_2d.y < 60 or posicion_2d.y > rect_pantalla.size.y - 60
+	if not fuera_pantalla:
+		flecha_borde_objetivo.visible = false
+		return
+
+	var direccion: Vector2
+	if detras:
+		var local := camara.to_local(posicion_panel)
+		direccion = Vector2(local.x, local.z).normalized()
+	else:
+		direccion = (posicion_2d - centro_pantalla).normalized()
+	if direccion.length_squared() <= 0.001:
+		direccion = Vector2.UP
+
+	var mitad_x := rect_pantalla.size.x * 0.5 - 56.0
+	var mitad_y := rect_pantalla.size.y * 0.5 - 56.0
+	var escala_x := mitad_x / absf(direccion.x) if absf(direccion.x) > 0.001 else 99999.0
+	var escala_y := mitad_y / absf(direccion.y) if absf(direccion.y) > 0.001 else 99999.0
+	var posicion_flecha := centro_pantalla + direccion * minf(escala_x, escala_y)
+	flecha_borde_objetivo.position = posicion_flecha - flecha_borde_objetivo.custom_minimum_size * 0.5
+	flecha_borde_objetivo.rotation = direccion.angle() + PI * 0.5
+	flecha_borde_objetivo.modulate = _color_prioridad(int(estado_navegacion["prioridad"]))
+	flecha_borde_objetivo.visible = true
 
 # ---------------------------------------------------- Respuestas de GameManager
 func _on_integridad_cambiada(nueva_integridad: float) -> void:
@@ -841,6 +1023,7 @@ func _on_sanguijuela_aparecida(nombre_panel: String) -> void:
 
 func _on_partida_terminada(victoria: bool, motivo: String, puntaje: int) -> void:
 	cabecera_panel.visible = false
+	panel_navegacion.visible = false
 	caja_accion.visible = false
 	contenedor_telemetria.get_parent().visible = false
 	contenedor_flechas.visible = false
@@ -858,7 +1041,7 @@ func _on_partida_terminada(victoria: bool, motivo: String, puntaje: int) -> void
 	capa_fin.add_child(centro_fin)
 
 	var panel_fin := PanelContainer.new()
-	panel_fin.custom_minimum_size = Vector2(460, 260)
+	panel_fin.custom_minimum_size = Vector2(500, 410)
 	panel_fin.add_theme_stylebox_override("panel", _crear_estilo_panel(Color(0.025, 0.035, 0.045, 0.97), COL_VERDE if victoria else COL_ROJO, 10, 3))
 	panel_fin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	centro_fin.add_child(panel_fin)
@@ -874,6 +1057,13 @@ func _on_partida_terminada(victoria: bool, motivo: String, puntaje: int) -> void
 	tit.add_theme_color_override("font_color", COL_VERDE if victoria else COL_ROJO)
 	tit.add_theme_font_size_override("font_size", 20)
 	v.add_child(tit)
+
+	var rango := Label.new()
+	rango.text = "CLASIFICACIÓN: %s" % game_manager.clasificacion_final
+	rango.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rango.add_theme_color_override("font_color", COL_NARANJA)
+	rango.add_theme_font_size_override("font_size", 18)
+	v.add_child(rango)
 	
 	var sub := Label.new()
 	sub.text = "Puntuación final: %d / 1900 pts" % puntaje
@@ -881,6 +1071,21 @@ func _on_partida_terminada(victoria: bool, motivo: String, puntaje: int) -> void
 	sub.add_theme_color_override("font_color", COL_CIAN)
 	sub.add_theme_font_size_override("font_size", 16)
 	v.add_child(sub)
+
+	var desglose_puntaje: Dictionary = game_manager.puntaje_desglose
+	var desglose := Label.new()
+	desglose.text = "INTEGRIDAD: %d / 600\nOXÍGENO: %d / 300\nPANELES OPERATIVOS: %d / 400\nGESTIÓN DE EMERGENCIAS: %d / 300\nUSO DE HERRAMIENTAS: %d / 200\nSUPERVIVENCIA: %d / 100" % [
+		desglose_puntaje["integridad"],
+		desglose_puntaje["oxigeno"],
+		desglose_puntaje["paneles"],
+		desglose_puntaje["emergencias"],
+		desglose_puntaje["herramientas"],
+		desglose_puntaje["supervivencia"]
+	]
+	desglose.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	desglose.add_theme_color_override("font_color", COL_TEXTO)
+	desglose.add_theme_font_size_override("font_size", 13)
+	v.add_child(desglose)
 	
 	var desc := Label.new()
 	desc.text = "Presiona [ENTER] para reiniciar el turno o [ESC] para salir"

@@ -45,6 +45,23 @@ var mat_suelo_metal: StandardMaterial3D
 var mat_rejilla: StandardMaterial3D
 var mat_muro_industrial: StandardMaterial3D
 var mat_muro_carbon: StandardMaterial3D
+var mat_energia_carbon: StandardMaterial3D
+var mat_energia_naranja: StandardMaterial3D
+var mat_energia_cobre: StandardMaterial3D
+var mat_energia_suelo: StandardMaterial3D
+var mat_refrig_blanco: StandardMaterial3D
+var mat_refrig_gris: StandardMaterial3D
+var mat_refrig_mint: StandardMaterial3D
+var mat_refrig_cian: StandardMaterial3D
+var mat_refrig_suelo: StandardMaterial3D
+var mat_comms_antracita: StandardMaterial3D
+var mat_comms_purpura: StandardMaterial3D
+var mat_comms_magenta: StandardMaterial3D
+var mat_comms_suelo: StandardMaterial3D
+var mat_soporte_beige: StandardMaterial3D
+var mat_soporte_oliva: StandardMaterial3D
+var mat_soporte_amarillo: StandardMaterial3D
+var mat_soporte_suelo: StandardMaterial3D
 var mat_columna: StandardMaterial3D
 var mat_hazard: StandardMaterial3D
 var mat_reactor_core: StandardMaterial3D
@@ -88,29 +105,50 @@ func _conectar_sistemas() -> void:
 
 func _inicializar_materiales() -> void:
 	mat_suelo_metal = StandardMaterial3D.new()
-	mat_suelo_metal.albedo_color = Color(0.09, 0.11, 0.13)
-	mat_suelo_metal.metallic = 0.8
-	mat_suelo_metal.roughness = 0.5
+	mat_suelo_metal.albedo_color = Color(0.98, 0.98, 0.98)
+	mat_suelo_metal.metallic = 0.12
+	mat_suelo_metal.roughness = 0.88
 
 	mat_rejilla = StandardMaterial3D.new()
-	mat_rejilla.albedo_color = Color(0.14, 0.16, 0.18)
-	mat_rejilla.metallic = 0.85
-	mat_rejilla.roughness = 0.4
+	mat_rejilla.albedo_color = Color(0.98, 0.98, 0.98)
+	mat_rejilla.metallic = 0.12
+	mat_rejilla.roughness = 0.88
 
 	mat_muro_industrial = StandardMaterial3D.new()
 	mat_muro_industrial.albedo_color = COL_ACERO
-	mat_muro_industrial.metallic = 0.55
-	mat_muro_industrial.roughness = 0.6
+	mat_muro_industrial.metallic = 0.3
+	mat_muro_industrial.roughness = 0.72
 
 	mat_muro_carbon = StandardMaterial3D.new()
-	mat_muro_carbon.albedo_color = COL_CARBON
-	mat_muro_carbon.metallic = 0.7
-	mat_muro_carbon.roughness = 0.5
+	mat_muro_carbon.albedo_color = Color(0.08, 0.095, 0.115)
+	mat_muro_carbon.metallic = 0.22
+	mat_muro_carbon.roughness = 0.75
+
+	mat_energia_carbon = _crear_material_acabado(Color(0.17, 0.18, 0.19), 0.12, 0.72, 0.08)
+	mat_energia_naranja = _crear_material_acabado(Color(0.47, 0.22, 0.11), 0.08, 0.72, 0.08)
+	mat_energia_cobre = _crear_material_acabado(Color(0.48, 0.30, 0.21), 0.28, 0.62, 0.08)
+	mat_energia_suelo = _crear_material_acabado(Color(0.98, 0.98, 0.98), 0.12, 0.88)
+
+	mat_refrig_blanco = _crear_material_acabado(Color(0.76, 0.77, 0.71), 0.08, 0.76, 0.08)
+	mat_refrig_gris = _crear_material_acabado(Color(0.45, 0.52, 0.54), 0.12, 0.72, 0.08)
+	mat_refrig_mint = _crear_material_acabado(Color(0.28, 0.48, 0.38), 0.08, 0.74, 0.08)
+	mat_refrig_cian = _crear_material_acabado(Color(0.20, 0.46, 0.54), 0.15, 0.62, 0.08)
+	mat_refrig_suelo = _crear_material_acabado(Color(0.98, 0.98, 0.98), 0.12, 0.88)
+
+	mat_comms_antracita = _crear_material_acabado(Color(0.16, 0.16, 0.19), 0.10, 0.72, 0.08)
+	mat_comms_purpura = _crear_material_acabado(Color(0.34, 0.27, 0.43), 0.08, 0.72, 0.08)
+	mat_comms_magenta = _crear_material_acabado(Color(0.48, 0.20, 0.38), 0.08, 0.66, 0.08)
+	mat_comms_suelo = _crear_material_acabado(Color(0.98, 0.98, 0.98), 0.12, 0.88)
+
+	mat_soporte_beige = _crear_material_acabado(Color(0.58, 0.51, 0.37), 0.08, 0.76, 0.08)
+	mat_soporte_oliva = _crear_material_acabado(Color(0.34, 0.38, 0.22), 0.08, 0.74, 0.08)
+	mat_soporte_amarillo = _crear_material_acabado(Color(0.52, 0.40, 0.16), 0.12, 0.68, 0.08)
+	mat_soporte_suelo = _crear_material_acabado(Color(0.98, 0.98, 0.98), 0.12, 0.88)
 
 	mat_columna = StandardMaterial3D.new()
-	mat_columna.albedo_color = Color(0.16, 0.19, 0.22)
-	mat_columna.metallic = 0.75
-	mat_columna.roughness = 0.45
+	mat_columna.albedo_color = Color(0.2, 0.23, 0.26)
+	mat_columna.metallic = 0.45
+	mat_columna.roughness = 0.62
 
 	mat_hazard = StandardMaterial3D.new()
 	mat_hazard.albedo_color = COL_AMARILLO_HAZARD
@@ -123,13 +161,13 @@ func _inicializar_materiales() -> void:
 	mat_reactor_core.albedo_color = Color(1.0, 0.4, 0.05)
 	mat_reactor_core.emission_enabled = true
 	mat_reactor_core.emission = Color(1.0, 0.35, 0.02)
-	mat_reactor_core.emission_energy_multiplier = 3.2
+	mat_reactor_core.emission_energy_multiplier = 2.2
 	mat_reactor_core.roughness = 0.15
 
 	mat_reactor_anillos = StandardMaterial3D.new()
 	mat_reactor_anillos.albedo_color = Color(0.12, 0.13, 0.15)
-	mat_reactor_anillos.metallic = 0.95
-	mat_reactor_anillos.roughness = 0.25
+	mat_reactor_anillos.metallic = 0.78
+	mat_reactor_anillos.roughness = 0.4
 
 	mat_tubo_naranja = StandardMaterial3D.new()
 	mat_tubo_naranja.albedo_color = COL_NARANJA_CORE
@@ -138,16 +176,16 @@ func _inicializar_materiales() -> void:
 
 	mat_tubo_cian = StandardMaterial3D.new()
 	mat_tubo_cian.albedo_color = Color(0.08, 0.58, 0.72)
-	mat_tubo_cian.metallic = 0.7
-	mat_tubo_cian.roughness = 0.35
+	mat_tubo_cian.metallic = 0.45
+	mat_tubo_cian.roughness = 0.5
 	mat_tubo_cian.emission_enabled = true
 	mat_tubo_cian.emission = Color(0.02, 0.3, 0.4)
 	mat_tubo_cian.emission_energy_multiplier = 0.45
 
 	mat_acero_brillante = StandardMaterial3D.new()
 	mat_acero_brillante.albedo_color = Color(0.38, 0.42, 0.46)
-	mat_acero_brillante.metallic = 0.92
-	mat_acero_brillante.roughness = 0.25
+	mat_acero_brillante.metallic = 0.65
+	mat_acero_brillante.roughness = 0.42
 
 	mat_pantalla_monitor = StandardMaterial3D.new()
 	mat_pantalla_monitor.albedo_color = Color(0.03, 0.14, 0.16)
@@ -186,6 +224,18 @@ func _inicializar_materiales() -> void:
 	mat_luz_calida.emission_enabled = true
 	mat_luz_calida.emission = Color(1.0, 0.92, 0.7)
 	mat_luz_calida.emission_energy_multiplier = 1.2
+
+func _crear_material_acabado(color: Color, metal: float, aspereza: float,
+		emision: float = 0.0) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.metallic = metal
+	material.roughness = aspereza
+	if emision > 0.0:
+		material.emission_enabled = true
+		material.emission = color
+		material.emission_energy_multiplier = emision
+	return material
 
 func _desactivar_geometria_antigua() -> void:
 	var sala_vieja := get_parent().get_node_or_null("SalaControl")
@@ -242,7 +292,7 @@ func _construir_envolvente_subterranea() -> void:
 	add_child(env)
 
 	# Suelo profundo continuo bajo todo el complejo (80m x 80m)
-	_crear_bloque_con_colision(env, "SueloRocaProfunda", Vector3(0, -0.6, 0), Vector3(84.0, 0.8, 84.0), mat_muro_carbon)
+	_crear_bloque_con_colision(env, "SueloRocaProfunda", Vector3(0, -0.6, 0), Vector3(84.0, 0.8, 84.0), mat_suelo_metal)
 	# Techo global que sella todo el nivel a Y = 8.5m
 	_crear_bloque_con_colision(env, "TechoRocaExterior", Vector3(0, 8.8, 0), Vector3(84.0, 0.8, 84.0), mat_muro_carbon)
 
@@ -316,7 +366,7 @@ func _construir_camara_reactor() -> void:
 	add_child(sec)
 
 	# Suelo y Techo de gran altura
-	_crear_bloque_con_colision(sec, "SueloReactor", Vector3(0, -0.1, -24.0), Vector3(24.4, 0.2, 20.4), mat_suelo_metal)
+	_crear_bloque_con_colision(sec, "SueloReactor", Vector3(0, -0.1, -24.0), Vector3(24.4, 0.2, 20.4), mat_energia_suelo)
 	_crear_bloque_con_colision(sec, "TechoReactor", Vector3(0, 7.3, -24.0), Vector3(24.4, 0.2, 20.4), mat_muro_carbon)
 
 	# Núcleo Incandescente, asentado directamente sobre el suelo del sector.
@@ -350,7 +400,7 @@ func _construir_camara_reactor() -> void:
 	sec.add_child(anillo_reactor_2)
 
 	# Luz Volumétrica del Núcleo
-	luz_reactor = _crear_luz_omni(sec, "LuzNucleoReactor", Vector3(0, 4.0, -24.0), COL_NARANJA_CORE, 4.5, 24.0)
+	luz_reactor = _crear_luz_omni(sec, "LuzNucleoReactor", Vector3(0, 4.0, -24.0), COL_NARANJA_CORE, 3.6, 24.0)
 	luz_reactor.shadow_enabled = true
 
 	# Mantiene libre el interior; el perímetro solo queda abierto en accesos controlados.
@@ -372,18 +422,18 @@ func _construir_camara_reactor() -> void:
 
 func _construir_perimetro_reactor(padre: Node3D) -> void:
 	# Límite norte con vano para el corredor principal.
-	_crear_bloque_con_colision(padre, "MuroReactorNorteOeste", Vector3(-7.1, 3.6, -14.0), Vector3(10.2, 7.2, 0.6), mat_muro_carbon)
-	_crear_bloque_con_colision(padre, "MuroReactorNorteEste", Vector3(7.1, 3.6, -14.0), Vector3(10.2, 7.2, 0.6), mat_muro_carbon)
+	_crear_bloque_con_colision(padre, "MuroReactorNorteOeste", Vector3(-7.1, 3.6, -14.0), Vector3(10.2, 7.2, 0.6), mat_energia_carbon)
+	_crear_bloque_con_colision(padre, "MuroReactorNorteEste", Vector3(7.1, 3.6, -14.0), Vector3(10.2, 7.2, 0.6), mat_energia_carbon)
 	_crear_bloque_con_colision(padre, "DintelReactorNorte", Vector3(0, 5.15, -14.0), Vector3(4.0, 4.1, 0.6), mat_hazard)
 
 	# Laterales con vanos para los dos atajos perimetrales.
 	for lado in [-1, 1]:
 		var x: float = 12.0 * float(lado)
-		_crear_bloque_con_colision(padre, "MuroReactorLateralNorte_%d" % lado, Vector3(x, 3.6, -16.975), Vector3(0.6, 7.2, 5.95), mat_muro_carbon)
-		_crear_bloque_con_colision(padre, "MuroReactorLateralSur_%d" % lado, Vector3(x, 3.6, -29.175), Vector3(0.6, 7.2, 10.25), mat_muro_carbon)
+		_crear_bloque_con_colision(padre, "MuroReactorLateralNorte_%d" % lado, Vector3(x, 3.6, -16.975), Vector3(0.6, 7.2, 5.95), mat_energia_cobre)
+		_crear_bloque_con_colision(padre, "MuroReactorLateralSur_%d" % lado, Vector3(x, 3.6, -29.175), Vector3(0.6, 7.2, 10.25), mat_energia_naranja)
 		_crear_bloque_con_colision(padre, "DintelReactorLateral_%d" % lado, Vector3(x, 5.15, -22.0), Vector3(0.6, 4.1, 4.1), mat_hazard)
 
-	_crear_bloque_con_colision(padre, "MuroReactorSur", Vector3(0, 3.6, -34.0), Vector3(24.4, 7.2, 0.6), mat_muro_carbon)
+	_crear_bloque_con_colision(padre, "MuroReactorSur", Vector3(0, 3.6, -34.0), Vector3(24.4, 7.2, 0.6), mat_energia_carbon)
 
 func _instalar_puertas_acceso() -> void:
 	_crear_puerta_acceso("reactor", "Cámara del Reactor", Vector3(0, 0, -14.0), 0.0, "secuencia", 1)
@@ -410,25 +460,25 @@ func _construir_subestacion_electrica() -> void:
 	add_child(sec)
 
 	# Suelo y Techo
-	_crear_bloque_con_colision(sec, "SueloSub", Vector3(23.0, -0.1, 0), Vector3(18.4, 0.2, 18.4), mat_suelo_metal)
+	_crear_bloque_con_colision(sec, "SueloSub", Vector3(23.0, -0.1, 0), Vector3(18.4, 0.2, 18.4), mat_soporte_suelo)
 	_crear_bloque_con_colision(sec, "TechoSub", Vector3(23.0, 4.6, 0), Vector3(18.4, 0.2, 18.4), mat_muro_carbon)
 
 	# Muro Este (fondo X = +32.0)
-	_crear_bloque_con_colision(sec, "MuroSub_Este", Vector3(32.0, 2.3, 0), Vector3(0.6, 4.6, 18.4), mat_muro_carbon)
+	_crear_bloque_con_colision(sec, "MuroSub_Este", Vector3(32.0, 2.3, 0), Vector3(0.6, 4.6, 18.4), mat_soporte_beige)
 
 	# Muro Oeste (frontera X = +14.0): Abre vano de 4m para Corredor Este (Z: -2.0 a +2.0)
-	_crear_bloque_con_colision(sec, "MuroSub_OesteNorte", Vector3(14.0, 2.3, -5.6), Vector3(0.6, 4.6, 7.2), mat_muro_carbon)
-	_crear_bloque_con_colision(sec, "MuroSub_OesteSur", Vector3(14.0, 2.3, 5.6), Vector3(0.6, 4.6, 7.2), mat_muro_carbon)
+	_crear_bloque_con_colision(sec, "MuroSub_OesteNorte", Vector3(14.0, 2.3, -5.6), Vector3(0.6, 4.6, 7.2), mat_soporte_oliva)
+	_crear_bloque_con_colision(sec, "MuroSub_OesteSur", Vector3(14.0, 2.3, 5.6), Vector3(0.6, 4.6, 7.2), mat_soporte_beige)
 	_crear_bloque_con_colision(sec, "DintelSub_Oeste", Vector3(14.0, 3.85, 0), Vector3(0.6, 1.5, 4.0), mat_hazard)
 
 	# Muro Norte (Z = -9.0): Abre vano de 4m para Atajo Noreste en X: 18.0 a 22.0
-	_crear_bloque_con_colision(sec, "MuroSub_NorteOeste", Vector3(16.0, 2.3, -9.0), Vector3(4.4, 4.6, 0.6), mat_muro_carbon)
-	_crear_bloque_con_colision(sec, "MuroSub_NorteEste", Vector3(27.0, 2.3, -9.0), Vector3(10.4, 4.6, 0.6), mat_muro_carbon)
+	_crear_bloque_con_colision(sec, "MuroSub_NorteOeste", Vector3(16.0, 2.3, -9.0), Vector3(4.4, 4.6, 0.6), mat_soporte_oliva)
+	_crear_bloque_con_colision(sec, "MuroSub_NorteEste", Vector3(27.0, 2.3, -9.0), Vector3(10.4, 4.6, 0.6), mat_soporte_beige)
 	_crear_bloque_con_colision(sec, "DintelSub_Norte", Vector3(20.0, 3.85, -9.0), Vector3(4.0, 1.5, 0.6), mat_hazard)
 
 	# Muro Sur (Z = +9.0): Abre vano de 4m para Atajo Sureste en X: 18.0 a 22.0
-	_crear_bloque_con_colision(sec, "MuroSub_SurOeste", Vector3(16.0, 2.3, 9.0), Vector3(4.4, 4.6, 0.6), mat_muro_carbon)
-	_crear_bloque_con_colision(sec, "MuroSub_SurEste", Vector3(27.0, 2.3, 9.0), Vector3(10.4, 4.6, 0.6), mat_muro_carbon)
+	_crear_bloque_con_colision(sec, "MuroSub_SurOeste", Vector3(16.0, 2.3, 9.0), Vector3(4.4, 4.6, 0.6), mat_soporte_amarillo)
+	_crear_bloque_con_colision(sec, "MuroSub_SurEste", Vector3(27.0, 2.3, 9.0), Vector3(10.4, 4.6, 0.6), mat_soporte_beige)
 	_crear_bloque_con_colision(sec, "DintelSub_Sur", Vector3(20.0, 3.85, 9.0), Vector3(4.0, 1.5, 0.6), mat_hazard)
 
 	# Racks de transformadores industriales
@@ -457,25 +507,25 @@ func _construir_complejo_refrigeracion() -> void:
 	add_child(sec)
 
 	# Suelo y Techo
-	_crear_bloque_con_colision(sec, "SueloRefrig", Vector3(-23.0, -0.1, 0), Vector3(18.4, 0.2, 18.4), mat_suelo_metal)
+	_crear_bloque_con_colision(sec, "SueloRefrig", Vector3(-23.0, -0.1, 0), Vector3(18.4, 0.2, 18.4), mat_refrig_suelo)
 	_crear_bloque_con_colision(sec, "TechoRefrig", Vector3(-23.0, 4.6, 0), Vector3(18.4, 0.2, 18.4), mat_muro_carbon)
 
 	# Muro Oeste (fondo X = -32.0)
-	_crear_bloque_con_colision(sec, "MuroRefrig_Oeste", Vector3(-32.0, 2.3, 0), Vector3(0.6, 4.6, 18.4), mat_muro_carbon)
+	_crear_bloque_con_colision(sec, "MuroRefrig_Oeste", Vector3(-32.0, 2.3, 0), Vector3(0.6, 4.6, 18.4), mat_refrig_blanco)
 
 	# Muro Este (frontera X = -14.0): Abre vano de 4m para Corredor Oeste (Z: -2.0 a +2.0)
-	_crear_bloque_con_colision(sec, "MuroRefrig_EsteNorte", Vector3(-14.0, 2.3, -5.6), Vector3(0.6, 4.6, 7.2), mat_muro_carbon)
-	_crear_bloque_con_colision(sec, "MuroRefrig_EsteSur", Vector3(-14.0, 2.3, 5.6), Vector3(0.6, 4.6, 7.2), mat_muro_carbon)
+	_crear_bloque_con_colision(sec, "MuroRefrig_EsteNorte", Vector3(-14.0, 2.3, -5.6), Vector3(0.6, 4.6, 7.2), mat_refrig_gris)
+	_crear_bloque_con_colision(sec, "MuroRefrig_EsteSur", Vector3(-14.0, 2.3, 5.6), Vector3(0.6, 4.6, 7.2), mat_refrig_gris)
 	_crear_bloque_con_colision(sec, "DintelRefrig_Este", Vector3(-14.0, 3.85, 0), Vector3(0.6, 1.5, 4.0), mat_hazard)
 
 	# Muro Norte (Z = -9.0): Abre vano de 4m para Atajo Noroeste en X: -22.0 a -18.0
-	_crear_bloque_con_colision(sec, "MuroRefrig_NorteEste", Vector3(-16.0, 2.3, -9.0), Vector3(4.4, 4.6, 0.6), mat_muro_carbon)
-	_crear_bloque_con_colision(sec, "MuroRefrig_NorteOeste", Vector3(-27.0, 2.3, -9.0), Vector3(10.4, 4.6, 0.6), mat_muro_carbon)
+	_crear_bloque_con_colision(sec, "MuroRefrig_NorteEste", Vector3(-16.0, 2.3, -9.0), Vector3(4.4, 4.6, 0.6), mat_refrig_mint)
+	_crear_bloque_con_colision(sec, "MuroRefrig_NorteOeste", Vector3(-27.0, 2.3, -9.0), Vector3(10.4, 4.6, 0.6), mat_refrig_blanco)
 	_crear_bloque_con_colision(sec, "DintelRefrig_Norte", Vector3(-20.0, 3.85, -9.0), Vector3(4.0, 1.5, 0.6), mat_hazard)
 
 	# Muro Sur (Z = +9.0): Abre vano de 4m para Atajo Suroeste en X: -22.0 a -18.0
-	_crear_bloque_con_colision(sec, "MuroRefrig_SurEste", Vector3(-16.0, 2.3, 9.0), Vector3(4.4, 4.6, 0.6), mat_muro_carbon)
-	_crear_bloque_con_colision(sec, "MuroRefrig_SurOeste", Vector3(-27.0, 2.3, 9.0), Vector3(10.4, 4.6, 0.6), mat_muro_carbon)
+	_crear_bloque_con_colision(sec, "MuroRefrig_SurEste", Vector3(-16.0, 2.3, 9.0), Vector3(4.4, 4.6, 0.6), mat_refrig_cian)
+	_crear_bloque_con_colision(sec, "MuroRefrig_SurOeste", Vector3(-27.0, 2.3, 9.0), Vector3(10.4, 4.6, 0.6), mat_refrig_blanco)
 	_crear_bloque_con_colision(sec, "DintelRefrig_Sur", Vector3(-20.0, 3.85, 9.0), Vector3(4.0, 1.5, 0.6), mat_hazard)
 
 	# Tuberías criogénicas masivas en techo y muros
@@ -524,25 +574,25 @@ func _construir_sala_seguridad() -> void:
 	add_child(sec)
 
 	# Suelo y Techo
-	_crear_bloque_con_colision(sec, "SueloSeg", Vector3(0, -0.1, 23.0), Vector3(20.4, 0.2, 18.4), mat_suelo_metal)
+	_crear_bloque_con_colision(sec, "SueloSeg", Vector3(0, -0.1, 23.0), Vector3(20.4, 0.2, 18.4), mat_comms_suelo)
 	_crear_bloque_con_colision(sec, "TechoSeg", Vector3(0, 4.6, 23.0), Vector3(20.4, 0.2, 18.4), mat_muro_carbon)
 
 	# Muro Sur (fondo Z = +32.0)
-	_crear_bloque_con_colision(sec, "MuroSeg_Sur", Vector3(0, 2.3, 32.0), Vector3(20.4, 4.6, 0.6), mat_muro_carbon)
+	_crear_bloque_con_colision(sec, "MuroSeg_Sur", Vector3(0, 2.3, 32.0), Vector3(20.4, 4.6, 0.6), mat_comms_antracita)
 
 	# Muro Norte (frontera Z = +14.0): Abre vano de 4m para Corredor Sur (X: -2.0 a +2.0)
-	_crear_bloque_con_colision(sec, "MuroSeg_NorteIzq", Vector3(-6.1, 2.3, 14.0), Vector3(8.2, 4.6, 0.6), mat_muro_carbon)
-	_crear_bloque_con_colision(sec, "MuroSeg_NorteDer", Vector3(6.1, 2.3, 14.0), Vector3(8.2, 4.6, 0.6), mat_muro_carbon)
+	_crear_bloque_con_colision(sec, "MuroSeg_NorteIzq", Vector3(-6.1, 2.3, 14.0), Vector3(8.2, 4.6, 0.6), mat_comms_purpura)
+	_crear_bloque_con_colision(sec, "MuroSeg_NorteDer", Vector3(6.1, 2.3, 14.0), Vector3(8.2, 4.6, 0.6), mat_comms_purpura)
 	_crear_bloque_con_colision(sec, "DintelSeg_Norte", Vector3(0, 3.85, 14.0), Vector3(4.0, 1.5, 0.6), mat_hazard)
 
 	# Muro Oeste (X = -10.0): Abre vano de 4m para Atajo Suroeste en Z: 18.0 a 22.0
-	_crear_bloque_con_colision(sec, "MuroSeg_OesteNorte", Vector3(-10.0, 2.3, 15.9), Vector3(0.6, 4.6, 3.8), mat_muro_carbon)
-	_crear_bloque_con_colision(sec, "MuroSeg_OesteSur", Vector3(-10.0, 2.3, 27.1), Vector3(0.6, 4.6, 10.2), mat_muro_carbon)
+	_crear_bloque_con_colision(sec, "MuroSeg_OesteNorte", Vector3(-10.0, 2.3, 15.9), Vector3(0.6, 4.6, 3.8), mat_comms_magenta)
+	_crear_bloque_con_colision(sec, "MuroSeg_OesteSur", Vector3(-10.0, 2.3, 27.1), Vector3(0.6, 4.6, 10.2), mat_comms_antracita)
 	_crear_bloque_con_colision(sec, "DintelSeg_Oeste", Vector3(-10.0, 3.85, 20.0), Vector3(0.6, 1.5, 4.4), mat_hazard)
 
 	# Muro Este (X = +10.0): Abre vano de 4m para Atajo Sureste en Z: 18.0 a 22.0
-	_crear_bloque_con_colision(sec, "MuroSeg_EsteNorte", Vector3(10.0, 2.3, 15.9), Vector3(0.6, 4.6, 3.8), mat_muro_carbon)
-	_crear_bloque_con_colision(sec, "MuroSeg_EsteSur", Vector3(10.0, 2.3, 27.1), Vector3(0.6, 4.6, 10.2), mat_muro_carbon)
+	_crear_bloque_con_colision(sec, "MuroSeg_EsteNorte", Vector3(10.0, 2.3, 15.9), Vector3(0.6, 4.6, 3.8), mat_comms_magenta)
+	_crear_bloque_con_colision(sec, "MuroSeg_EsteSur", Vector3(10.0, 2.3, 27.1), Vector3(0.6, 4.6, 10.2), mat_comms_antracita)
 	_crear_bloque_con_colision(sec, "DintelSeg_Este", Vector3(10.0, 3.85, 20.0), Vector3(0.6, 1.5, 4.4), mat_hazard)
 
 	# Monitores CRT y consolas de seguridad
@@ -676,20 +726,11 @@ func _construir_atajos_perimetrales() -> void:
 	luces_normales_nivel.append(l_ase)
 
 # ==============================================================================
-# ESTACIONES DE PURGA TÉRMICA (3 Puntos Estratégicos)
+# ESTACIÓN DE PURGA TÉRMICA (Reactor)
 # ==============================================================================
 func _instalar_estaciones_de_purga() -> void:
 	# 1. Estación Purga A (Reactor): a nivel del suelo
 	_crear_estacion_purga("EstacionPurga_Reactor", Vector3(-5.2, 0.25, -18.0), Vector3(0, 90, 0), "PURGA TÉRMICA A // REACTOR")
-
-	# 2. Estación Purga B (Criogenia / Enlace): en corredor oeste
-	_crear_estacion_purga("EstacionPurga_Criogenia", Vector3(-13.6, 0.0, -1.8), Vector3(0, 90, 0), "PURGA TÉRMICA B // CRIOGENIA")
-
-	# 3. Estación Purga C (Operaciones): en la columna este del Hub
-	var est_ext := get_parent().get_node_or_null("EstacionExtintor")
-	if est_ext != null:
-		est_ext.position = Vector3(4.25, 1.3, -4.8)
-		est_ext.rotation_degrees = Vector3(0, -90, 0)
 
 func _crear_estacion_purga(nom: String, pos: Vector3, rot: Vector3, label_txt: String) -> void:
 	var est := EstacionHerramienta.new()
@@ -971,9 +1012,9 @@ func _decorar_sector05_seguridad(padre: Node3D) -> void:
 	_crear_maceta_hidroponica(grupo, Vector3(-5.2, 0.0, 15.0), 135)
 	_crear_maceta_hidroponica(grupo, Vector3(5.2, 0.0, 15.0), -135)
 
-	# Consola de videovigilancia CCTV secundaria con múltiples monitores
-	_crear_pantalla_informativa(grupo, Vector3(-5.0, 2.4, 31.65), 180, "CCTV CAM-01 // REACTOR", "SEÑAL ACTIVA")
-	_crear_pantalla_informativa(grupo, Vector3(5.0, 2.4, 31.65), 180, "CCTV CAM-02 // CRIOGENIA", "SEÑAL ACTIVA")
+	# Consola de videovigilancia CCTV secundaria con monitores legibles y enmarcados
+	_crear_monitor_cctv(grupo, Vector3(-5.0, 2.4, 31.65), 180, "CAM-01 // REACTOR")
+	_crear_monitor_cctv(grupo, Vector3(5.0, 2.4, 31.65), 180, "CAM-02 // CRIOGENIA")
 
 	# Cuadros de esquemas del complejo y mapa de contingencia
 	_crear_cuadro_boceto(grupo, Vector3(-9.65, 2.2, 28.5), Vector3(0.06, 1.4, 2.2), "PLANO GENERAL DE EVACUACIÓN", Vector3(0, 90, 0))
@@ -1132,6 +1173,60 @@ func _crear_armario_taquillas(padre: Node, pos: Vector3, rot_y: float) -> Node3D
 	franja.material_override = mat_hazard
 	cuerpo.add_child(franja)
 	return arm
+
+func _crear_monitor_cctv(padre: Node, pos: Vector3, rot_y: float, identificador: String) -> Node3D:
+	var cont := Node3D.new()
+	cont.position = pos
+	cont.rotation_degrees = Vector3(0, rot_y, 0)
+	padre.add_child(cont)
+
+	var material_marco := StandardMaterial3D.new()
+	material_marco.albedo_color = Color(0.075, 0.095, 0.11)
+	material_marco.metallic = 0.68
+	material_marco.roughness = 0.58
+	var marco := MeshInstance3D.new()
+	var malla_marco := BoxMesh.new()
+	malla_marco.size = Vector3(1.8, 1.1, 0.12)
+	marco.mesh = malla_marco
+	marco.material_override = material_marco
+	cont.add_child(marco)
+
+	var material_pantalla := StandardMaterial3D.new()
+	material_pantalla.albedo_color = Color(0.012, 0.045, 0.055)
+	material_pantalla.emission_enabled = true
+	material_pantalla.emission = Color(0.012, 0.095, 0.11)
+	material_pantalla.emission_energy_multiplier = 0.32
+	material_pantalla.roughness = 0.72
+	var pantalla := MeshInstance3D.new()
+	var malla_pantalla := BoxMesh.new()
+	malla_pantalla.size = Vector3(1.62, 0.9, 0.025)
+	pantalla.mesh = malla_pantalla
+	pantalla.position.z = 0.075
+	pantalla.material_override = material_pantalla
+	cont.add_child(pantalla)
+
+	var titulo := _crear_rotulo_3d(
+		cont, identificador, Vector3(0, 0.16, 0.094), Color(0.52, 0.86, 0.9), 18)
+	titulo.outline_size = 3
+	var estado := _crear_rotulo_3d(
+		cont, "ENLACE ACTIVO", Vector3(0, -0.2, 0.094), Color(0.38, 0.88, 0.62), 14)
+	estado.outline_size = 2
+
+	var material_led := StandardMaterial3D.new()
+	material_led.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material_led.albedo_color = Color(0.24, 0.95, 0.58)
+	material_led.emission_enabled = true
+	material_led.emission = Color(0.12, 0.8, 0.4)
+	material_led.emission_energy_multiplier = 0.7
+	var led := MeshInstance3D.new()
+	var malla_led := SphereMesh.new()
+	malla_led.radius = 0.025
+	malla_led.height = 0.05
+	led.mesh = malla_led
+	led.position = Vector3(-0.72, -0.43, 0.094)
+	led.material_override = material_led
+	cont.add_child(led)
+	return cont
 
 func _crear_pantalla_informativa(padre: Node, pos: Vector3, rot_y: float, titulo: String, valor: String) -> Node3D:
 	var cont := Node3D.new()

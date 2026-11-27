@@ -25,6 +25,7 @@ var _instrucciones_label: Label
 var _estado: Label
 var _entrada_label: Label
 var _boton_comprobar: Button
+var _boton_pista: Button
 var _botones_entrada: Array[Button] = []
 var _secuencia: Array[int] = []
 var _respuesta: Array[int] = []
@@ -38,6 +39,8 @@ var _niveles_objetivo: Array[int] = []
 var _codigo_objetivo: String = ""
 var _codigo_entrada: String = ""
 var _finalizado: bool = false
+var _tiempo_desafio: float = 0.0
+var _indice_pista_circuito: int = 0
 
 func configurar(p_nombre_puerta: String, p_tipo_puzzle: String, p_dificultad: int) -> void:
 	nombre_puerta = p_nombre_puerta
@@ -125,6 +128,11 @@ func _construir_interfaz() -> void:
 	_boton_comprobar = _crear_boton("VERIFICAR", Vector2(170, 44))
 	_boton_comprobar.pressed.connect(_comprobar)
 	fila_acciones.add_child(_boton_comprobar)
+
+	_boton_pista = _crear_boton("PISTA", Vector2(130, 44))
+	_boton_pista.visible = false
+	_boton_pista.pressed.connect(_mostrar_pista_circuito)
+	fila_acciones.add_child(_boton_pista)
 
 	var boton_salir := _crear_boton("CERRAR  [ESC]", Vector2(170, 44))
 	boton_salir.pressed.connect(_cerrar)
@@ -285,7 +293,15 @@ func _construir_circuito() -> void:
 		ruta = [0, 1, 4, 7, 8]
 	else:
 		ruta = [0, 1, 2, 5, 4, 3, 6, 7, 8]
-	_instrucciones().text = "Gira las pistas para conectar ENTRADA con SALIDA sin cortes ni conexiones sueltas."
+	_instrucciones().text = "Haz clic en cada tramo para girarlo 90°. Une IN con OUT: las conexiones de tramos vecinos deben coincidir."
+	_boton_pista.tooltip_text = "Las pistas opcionales aparecen si el circuito tarda en resolverse."
+
+	var ejemplo := Label.new()
+	ejemplo.text = "BITÁCORA DE MANTENIMIENTO  //  EJEMPLO DE UNIÓN:  [→] + [←]"
+	ejemplo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ejemplo.add_theme_font_size_override("font_size", 15)
+	ejemplo.add_theme_color_override("font_color", Color(0.35, 0.83, 0.88))
+	_presentacion.add_child(ejemplo)
 
 	_circuito_objetivo.resize(n * n)
 	_circuito_objetivo.fill(0)
@@ -312,10 +328,27 @@ func _construir_circuito() -> void:
 	for i in range(_circuito_actual.size()):
 		var boton := _crear_boton("", Vector2(82, 66))
 		boton.add_theme_font_size_override("font_size", 25)
+		boton.tooltip_text = "Tramo %d: clic para girar 90°." % (i + 1)
+		if i == 0:
+			_resaltar_terminal_circuito(boton, Color(0.2, 0.82, 0.92))
+		elif i == _circuito_actual.size() - 1:
+			_resaltar_terminal_circuito(boton, Color(1.0, 0.72, 0.28))
 		boton.pressed.connect(_girar_pista.bind(i))
 		rejilla.add_child(boton)
 		_botones_circuito.append(boton)
 	_actualizar_circuito()
+
+func _resaltar_terminal_circuito(boton: Button, color: Color) -> void:
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Color(0.055, 0.12, 0.15)
+	normal.border_color = color
+	normal.set_border_width_all(2)
+	normal.set_corner_radius_all(5)
+	boton.add_theme_stylebox_override("normal", normal)
+
+	var hover := normal.duplicate() as StyleBoxFlat
+	hover.bg_color = Color(0.09, 0.24, 0.29)
+	boton.add_theme_stylebox_override("hover", hover)
 
 func _girar_pista(indice: int) -> void:
 	_circuito_actual[indice] = _rotar_mascara(_circuito_actual[indice])
@@ -330,6 +363,19 @@ func _actualizar_circuito() -> void:
 		elif i == _circuito_actual.size() - 1:
 			marca = "OUT\n" + marca
 		_botones_circuito[i].text = marca
+
+func _mostrar_pista_circuito() -> void:
+	var pistas := [
+		"BITÁCORA 01 // IN y OUT marcan el origen y el destino. Empieza observando esos dos terminales.",
+		"BITÁCORA 02 // Cada conexión debe continuar en el tramo vecino; un extremo sin pareja interrumpe el flujo.",
+		"BITÁCORA 03 // Forma un recorrido continuo por la cuadrícula desde IN, arriba a la izquierda, hasta OUT, abajo a la derecha."
+	]
+	if _indice_pista_circuito >= pistas.size():
+		return
+	_estado.text = pistas[_indice_pista_circuito]
+	_estado.add_theme_color_override("font_color", Color(1.0, 0.78, 0.32))
+	_indice_pista_circuito += 1
+	_boton_pista.visible = false
 
 func _bit_direccion(delta: Vector2i) -> int:
 	if delta == Vector2i(1, 0):
@@ -465,7 +511,7 @@ func _comprobar() -> void:
 			if _circuito_actual == _circuito_objetivo:
 				_resolver()
 			else:
-				_error("El circuito aún no conecta la entrada con la salida.")
+				_error("Sin continuidad: revisa que cada flecha se una con el tramo vecino entre IN y OUT.")
 		"energia":
 			var correcto := true
 			for i in range(_controles_energia.size()):
@@ -530,7 +576,7 @@ func _resolver() -> void:
 	_estado.add_theme_color_override("font_color", Color(0.25, 1.0, 0.48))
 	_reproducir_sfx("critico_exito")
 	desafio_resuelto.emit()
-	await get_tree().create_timer(0.8).timeout
+	await get_tree().create_timer(0.8, true).timeout
 	cerrado.emit()
 	queue_free()
 
@@ -548,6 +594,13 @@ func _cerrar() -> void:
 	queue_free()
 
 func _process(delta: float) -> void:
+	_tiempo_desafio += delta
+	if tipo_puzzle == "circuitos" and _indice_pista_circuito < 3:
+		var siguiente_pista := float((_indice_pista_circuito + 1) * 45)
+		if _tiempo_desafio >= siguiente_pista:
+			_boton_pista.text = "VER PISTA %d" % (_indice_pista_circuito + 1)
+			_boton_pista.visible = true
+
 	if not _secuencia_visible:
 		return
 	_tiempo_secuencia -= delta

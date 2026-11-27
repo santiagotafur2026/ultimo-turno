@@ -52,7 +52,7 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4
-text = "PASO 1 / 9"
+text = "PASO 1 / 13"
 
 [node name="Espaciador" type="Control" parent="Centro/Tarjeta/Margen/Caja/Cabecera"]
 layout_mode = 2
