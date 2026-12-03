@@ -58,6 +58,10 @@ var lbl_radio_estado: Label
 # Flechas perimetrales
 var contenedor_flechas: Control
 var flecha_borde_objetivo: TextureRect
+var panel_herramienta_guia: PanelContainer
+var flecha_herramienta: TextureRect
+var lbl_herramienta_requerida: Label
+var lbl_herramienta_distancia: Label
 
 # Navegación prioritaria de emergencias
 var gestor_prioridad: GestorPrioridadEmergencias
@@ -423,6 +427,49 @@ func _crear_capa_flechas() -> void:
 	flecha_borde_objetivo.visible = false
 	contenedor_flechas.add_child(flecha_borde_objetivo)
 
+	panel_herramienta_guia = PanelContainer.new()
+	panel_herramienta_guia.name = "GuiaHerramienta"
+	panel_herramienta_guia.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	panel_herramienta_guia.offset_left = -320
+	panel_herramienta_guia.offset_right = -20
+	panel_herramienta_guia.offset_top = 208
+	panel_herramienta_guia.offset_bottom = 270
+	panel_herramienta_guia.custom_minimum_size = Vector2(300, 62)
+	panel_herramienta_guia.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel_herramienta_guia.visible = false
+	panel_herramienta_guia.add_theme_stylebox_override(
+		"panel", _crear_estilo_panel(COL_FONDO, COL_NARANJA, 6, 2))
+	contenedor_flechas.add_child(panel_herramienta_guia)
+
+	var fila_herramienta := HBoxContainer.new()
+	fila_herramienta.add_theme_constant_override("separation", 10)
+	fila_herramienta.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel_herramienta_guia.add_child(fila_herramienta)
+
+	flecha_herramienta = TextureRect.new()
+	flecha_herramienta.name = "FlechaHerramienta"
+	flecha_herramienta.custom_minimum_size = Vector2(40, 40)
+	flecha_herramienta.pivot_offset = Vector2(20, 20)
+	flecha_herramienta.texture = _crear_textura_flecha()
+	flecha_herramienta.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	flecha_herramienta.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fila_herramienta.add_child(flecha_herramienta)
+
+	var detalles_herramienta := VBoxContainer.new()
+	detalles_herramienta.alignment = BoxContainer.ALIGNMENT_CENTER
+	detalles_herramienta.add_theme_constant_override("separation", 2)
+	detalles_herramienta.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fila_herramienta.add_child(detalles_herramienta)
+
+	lbl_herramienta_requerida = Label.new()
+	lbl_herramienta_requerida.add_theme_font_size_override("font_size", 12)
+	detalles_herramienta.add_child(lbl_herramienta_requerida)
+
+	lbl_herramienta_distancia = Label.new()
+	lbl_herramienta_distancia.add_theme_font_size_override("font_size", 11)
+	lbl_herramienta_distancia.add_theme_color_override("font_color", COL_TEXTO_MUTED)
+	detalles_herramienta.add_child(lbl_herramienta_distancia)
+
 func _crear_navegacion_emergencia() -> void:
 	panel_navegacion = PanelContainer.new()
 	panel_navegacion.name = "NavegacionEmergencia"
@@ -572,6 +619,7 @@ func _process(delta: float) -> void:
 	_actualizar_telemetria_y_alertas()
 	_actualizar_flechas_perimetrales()
 	_actualizar_orientacion_navegacion()
+	_actualizar_guia_herramienta()
 	reticula_draw.queue_redraw()
 
 func _on_objetivo_emergencia_actualizado(estado: Dictionary) -> void:
@@ -1029,6 +1077,77 @@ func _actualizar_flechas_perimetrales() -> void:
 	flecha_borde_objetivo.rotation = direccion.angle() + PI * 0.5
 	flecha_borde_objetivo.modulate = _color_prioridad(int(estado_navegacion["prioridad"]))
 	flecha_borde_objetivo.visible = true
+
+func _actualizar_guia_herramienta() -> void:
+	var objetivo := _seleccionar_herramienta_requerida()
+	if objetivo.is_empty():
+		panel_herramienta_guia.visible = false
+		return
+
+	var estacion := objetivo["estacion"] as EstacionHerramienta
+	if estacion == null or not is_instance_valid(estacion) or camara == null:
+		panel_herramienta_guia.visible = false
+		return
+
+	var color: Color = COL_NARANJA if int(objetivo["tipo"]) == EstacionHerramienta.TipoHerramienta.LLAVE_INGLESA else COL_CIAN
+	var distancia := camara.global_position.distance_to(estacion.global_position)
+	lbl_herramienta_requerida.text = "%s NECESARIO: %s" % [estacion.icono, estacion.nombre_item.to_upper()]
+	lbl_herramienta_requerida.add_theme_color_override("font_color", color)
+	lbl_herramienta_distancia.text = "SIGUE LA FLECHA · %.0f m" % distancia
+	var estilo := panel_herramienta_guia.get_theme_stylebox("panel") as StyleBoxFlat
+	if estilo != null:
+		estilo.border_color = color
+
+	var posicion_local := camara.to_local(estacion.global_position)
+	var direccion := Vector2(posicion_local.x, posicion_local.z)
+	if direccion.length_squared() <= 0.001:
+		direccion = Vector2.UP
+	flecha_herramienta.rotation = direccion.angle() + PI * 0.5
+	flecha_herramienta.modulate = color
+	panel_herramienta_guia.visible = true
+
+func _seleccionar_herramienta_requerida() -> Dictionary:
+	if game_manager == null or interactuador == null:
+		return {}
+
+	var herramienta_equipada := int(interactuador.get("herramienta_equipada"))
+	var hay_sanguijuela := false
+	for panel in game_manager.paneles:
+		if panel.get("tiene_sanguijuela") == true:
+			hay_sanguijuela = true
+			break
+
+	if hay_sanguijuela:
+		if herramienta_equipada == EstacionHerramienta.TipoHerramienta.LLAVE_INGLESA + 1:
+			return {}
+		var llave := _buscar_estacion_disponible(EstacionHerramienta.TipoHerramienta.LLAVE_INGLESA)
+		if llave != null:
+			return {
+				"estacion": llave,
+				"tipo": EstacionHerramienta.TipoHerramienta.LLAVE_INGLESA
+			}
+		return {}
+
+	var cargas_extintor := int(interactuador.get("cargas_extintor"))
+	if herramienta_equipada != EstacionHerramienta.TipoHerramienta.EXTINTOR + 1 and cargas_extintor > 0:
+		for panel in game_manager.paneles:
+			if panel.get("apagado") != true and float(panel.get("calor")) >= 90.0:
+				var extintor := _buscar_estacion_disponible(EstacionHerramienta.TipoHerramienta.EXTINTOR)
+				if extintor != null:
+					return {
+						"estacion": extintor,
+						"tipo": EstacionHerramienta.TipoHerramienta.EXTINTOR
+					}
+
+	return {}
+
+func _buscar_estacion_disponible(tipo: EstacionHerramienta.TipoHerramienta) -> EstacionHerramienta:
+	for nodo in get_tree().get_nodes_in_group("estaciones_herramienta"):
+		var estacion := nodo as EstacionHerramienta
+		if estacion != null and estacion.tipo == tipo \
+				and estacion.cuerpo_mesh != null and estacion.cuerpo_mesh.visible:
+			return estacion
+	return null
 
 # ---------------------------------------------------- Respuestas de GameManager
 func _on_integridad_cambiada(nueva_integridad: float) -> void:
