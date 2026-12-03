@@ -2,6 +2,7 @@ extends Node3D
 
 const REGISTRAR_CORRER = true
 const CINEMATICA_SCRIPT = preload("res://cinematica_inicio.gd")
+const PAUSA_SCRIPT = preload("res://pausa.gd")
 
 var particulas_polvo: CPUParticles3D
 var luz_principal_node: OmniLight3D
@@ -31,6 +32,10 @@ func _ready():
 	_crear_particulas_atmosfericas()
 	manager = get_node_or_null("GameManager")
 	_construir_nivel_protocolo()
+	var menu_pausa := PAUSA_SCRIPT.new()
+	menu_pausa.name = "MenuPausa"
+	menu_pausa.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(menu_pausa)
 	_iniciar_cinematica_inicio()
 
 func _iniciar_cinematica_inicio() -> void:
