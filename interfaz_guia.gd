@@ -45,6 +45,10 @@ var lbl_objetivo_desc: Label
 var lbl_integridad: Label
 var lbl_vida: Label
 var lbl_herramienta_hud: Label
+var capa_reloj_hud: CanvasLayer
+var panel_reloj_hud: PanelContainer
+var lbl_reloj_hud: Label
+var lbl_reloj_titulo: Label
 
 # Telemetria inferior
 var contenedor_telemetria: HBoxContainer
@@ -90,17 +94,57 @@ func _construir_interfaz() -> void:
 	add_child(raiz)
 	
 	_crear_cabecera_objetivo()
+	_crear_reloj_hud()
 	_crear_navegacion_emergencia()
 	_crear_aviso_sanguijuela()
 	_crear_reticula_y_accion()
 	_crear_telemetria_inferior()
 	_crear_capa_flechas()
 
+func _crear_reloj_hud() -> void:
+	capa_reloj_hud = CanvasLayer.new()
+	capa_reloj_hud.name = "CapaRelojPermanente"
+	capa_reloj_hud.layer = 30
+	add_child(capa_reloj_hud)
+
+	var ancla := CenterContainer.new()
+	ancla.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	ancla.offset_top = 82
+	ancla.offset_bottom = 142
+	ancla.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	capa_reloj_hud.add_child(ancla)
+
+	panel_reloj_hud = PanelContainer.new()
+	panel_reloj_hud.custom_minimum_size = Vector2(190, 54)
+	panel_reloj_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel_reloj_hud.add_theme_stylebox_override(
+		"panel", _crear_estilo_panel(COL_FONDO, COL_BORDE, 6, 2))
+	ancla.add_child(panel_reloj_hud)
+
+	var columna := VBoxContainer.new()
+	columna.alignment = BoxContainer.ALIGNMENT_CENTER
+	columna.add_theme_constant_override("separation", 0)
+	columna.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel_reloj_hud.add_child(columna)
+
+	lbl_reloj_titulo = Label.new()
+	lbl_reloj_titulo.text = "TIEMPO RESTANTE"
+	lbl_reloj_titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl_reloj_titulo.add_theme_font_size_override("font_size", 10)
+	lbl_reloj_titulo.add_theme_color_override("font_color", COL_CIAN)
+	columna.add_child(lbl_reloj_titulo)
+
+	lbl_reloj_hud = Label.new()
+	lbl_reloj_hud.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl_reloj_hud.add_theme_font_size_override("font_size", 27)
+	lbl_reloj_hud.add_theme_color_override("font_color", COL_TEXTO)
+	columna.add_child(lbl_reloj_hud)
+
 func _crear_aviso_sanguijuela() -> void:
 	aviso_parasito = PanelContainer.new()
 	aviso_parasito.name = "AvisoSanguijuela"
 	aviso_parasito.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	aviso_parasito.offset_top = 96
+	aviso_parasito.offset_top = 154
 	aviso_parasito.offset_left = -260
 	aviso_parasito.offset_right = 260
 	aviso_parasito.custom_minimum_size = Vector2(520, 46)
@@ -482,6 +526,7 @@ func _conectar_sistemas() -> void:
 		game_manager.partida_terminada.connect(_on_partida_terminada)
 		game_manager.amenaza_inminente.connect(_on_amenaza_inminente)
 		game_manager.sanguijuela_aparecida.connect(_on_sanguijuela_aparecida)
+		_actualizar_reloj_hud(game_manager.tiempo_restante)
 
 		gestor_prioridad = GestorPrioridadEmergencias.new()
 		gestor_prioridad.name = "GestorPrioridadEmergencias"
@@ -511,6 +556,8 @@ func _conectar_sistemas() -> void:
 func _process(delta: float) -> void:
 	if camara == null:
 		camara = get_viewport().get_camera_3d()
+	if game_manager != null:
+		_actualizar_color_reloj(game_manager.tiempo_restante)
 	
 	_actualizar_posicion_caja_accion(delta)
 	if _aviso_activo:
@@ -1007,6 +1054,30 @@ func _on_segundo_actualizado(tiempo: float) -> void:
 	var s = int(tiempo) % 60
 	var formato_tiempo = "%02d:%02d" % [m, s]
 	lbl_objetivo_titulo.text = "TURNO EN CURSO — TIEMPO RESTANTE: %s" % formato_tiempo
+	_actualizar_reloj_hud(tiempo)
+
+func _actualizar_reloj_hud(tiempo: float) -> void:
+	if lbl_reloj_hud == null:
+		return
+	var segundos := maxi(0, int(ceil(tiempo)))
+	lbl_reloj_hud.text = "%02d:%02d" % [int(segundos / 60), segundos % 60]
+	_actualizar_color_reloj(tiempo)
+
+func _actualizar_color_reloj(tiempo: float) -> void:
+	if lbl_reloj_hud == null:
+		return
+	if tiempo <= 30.0:
+		var parpadeo := int(Time.get_ticks_msec() / 220) % 2 == 0
+		var color_alerta := COL_ROJO if parpadeo else Color(0.55, 0.08, 0.07)
+		lbl_reloj_hud.add_theme_color_override("font_color", color_alerta)
+		var estilo := panel_reloj_hud.get_theme_stylebox("panel") as StyleBoxFlat
+		if estilo != null:
+			estilo.border_color = color_alerta
+	else:
+		lbl_reloj_hud.add_theme_color_override("font_color", COL_TEXTO)
+		var estilo := panel_reloj_hud.get_theme_stylebox("panel") as StyleBoxFlat
+		if estilo != null:
+			estilo.border_color = COL_BORDE
 
 func _on_amenaza_inminente(segundos: float) -> void:
 	_aviso_activo = true
@@ -1022,6 +1093,7 @@ func _on_sanguijuela_aparecida(nombre_panel: String) -> void:
 	_mostrar_feedback("⚠ AMENAZA ACTIVA — %s" % nombre_panel.to_upper(), COL_ROJO)
 
 func _on_partida_terminada(victoria: bool, motivo: String, puntaje: int) -> void:
+	capa_reloj_hud.visible = false
 	cabecera_panel.visible = false
 	panel_navegacion.visible = false
 	caja_accion.visible = false

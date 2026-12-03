@@ -442,7 +442,7 @@ func _instalar_puertas_acceso() -> void:
 	_crear_puerta_acceso("seguridad", "Seguridad y Comunicaciones", Vector3(0, 0, 14.0), PI, "codigo", 2)
 	_crear_puerta_acceso("atajo_reactor_criogenia", "Enlace Reactor–Criogenia", Vector3(-12.0, 0, -22.0), PI / 2.0, "circuitos", 2)
 	_crear_puerta_acceso("atajo_reactor_subestacion", "Enlace Reactor–Subestación", Vector3(12.0, 0, -22.0), -PI / 2.0, "energia", 2)
-	_crear_puerta_acceso("atajo_criogenia_seguridad", "Enlace Criogenia–Seguridad", Vector3(-10.0, 0, 20.0), PI / 2.0, "circuitos", 3)
+	_crear_puerta_acceso("atajo_criogenia_seguridad", "Enlace Criogenia–Seguridad", Vector3(-10.0, 0, 20.0), PI / 2.0, "diagnostico", 3)
 	_crear_puerta_acceso("atajo_subestacion_seguridad", "Enlace Subestación–Seguridad", Vector3(10.0, 0, 20.0), -PI / 2.0, "codigo", 3)
 
 func _crear_puerta_acceso(id: String, nombre: String, posicion: Vector3,

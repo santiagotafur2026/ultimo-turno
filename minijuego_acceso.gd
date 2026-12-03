@@ -38,6 +38,8 @@ var _controles_energia: Array[HSlider] = []
 var _niveles_objetivo: Array[int] = []
 var _codigo_objetivo: String = ""
 var _codigo_entrada: String = ""
+var _diagnostico_estado: Array[bool] = []
+var _botones_diagnostico: Array[Button] = []
 var _finalizado: bool = false
 var _tiempo_desafio: float = 0.0
 var _indice_pista_circuito: int = 0
@@ -152,6 +154,8 @@ func _construir_desafio() -> void:
 			_construir_secuencia("memoria")
 		"codigo":
 			_construir_codigo()
+		"diagnostico":
+			_construir_diagnostico()
 		_:
 			push_error("Tipo de puzzle de acceso desconocido: %s" % tipo_puzzle)
 			_cerrar()
@@ -493,6 +497,45 @@ func _construir_codigo() -> void:
 		teclado.add_child(boton)
 	_entrada_label.text = "Código: "
 
+func _construir_diagnostico() -> void:
+	_instrucciones().text = "Los interruptores cambian su bus y los buses vecinos. Deja los tres en verde."
+	var configuracion := 7
+	var orden_interruptores: Array[int] = [0, 1, 2]
+	orden_interruptores.shuffle()
+	for indice in range(dificultad):
+		var interruptor := orden_interruptores[indice]
+		for bus in range(3):
+			if abs(bus - interruptor) <= 1:
+				configuracion = configuracion ^ (1 << bus)
+	for indice in range(3):
+		_diagnostico_estado.append((configuracion & (1 << indice)) != 0)
+		var boton := _crear_boton("", Vector2(150, 88))
+		boton.add_theme_font_size_override("font_size", 16)
+		boton.pressed.connect(_alternar_diagnostico.bind(indice))
+		_presentacion.add_child(boton)
+		_botones_diagnostico.append(boton)
+	_actualizar_diagnostico()
+
+func _alternar_diagnostico(indice: int) -> void:
+	_reproducir_sfx("beep_boton")
+	for bus in range(_diagnostico_estado.size()):
+		if abs(bus - indice) <= 1:
+			_diagnostico_estado[bus] = not _diagnostico_estado[bus]
+	_actualizar_diagnostico()
+
+func _actualizar_diagnostico() -> void:
+	var estables := 0
+	for indice in range(_diagnostico_estado.size()):
+		var activo := _diagnostico_estado[indice]
+		if activo:
+			estables += 1
+		_botones_diagnostico[indice].text = "BUS %s\n%s" % [
+			["A", "B", "C"][indice],
+			"● ESTABLE" if activo else "● SIN TENSIÓN"
+		]
+		_botones_diagnostico[indice].modulate = Color(0.55, 1.0, 0.72) if activo else Color(1.0, 0.48, 0.4)
+	_entrada_label.text = "BUSES ESTABLES: %d / 3" % estables
+
 func _tecla_codigo(tecla: String) -> void:
 	_reproducir_sfx("beep_teclado")
 	if tecla == "C":
@@ -529,6 +572,16 @@ func _comprobar() -> void:
 				_error("Código incorrecto. Revisa las operaciones.")
 				_codigo_entrada = ""
 				_entrada_label.text = "Código: "
+		"diagnostico":
+			var todos_estables := true
+			for activo in _diagnostico_estado:
+				if not activo:
+					todos_estables = false
+					break
+			if todos_estables:
+				_resolver()
+			else:
+				_error("Aún hay buses sin tensión. Revisa los indicadores.")
 		"secuencia", "colores", "memoria":
 			if _respuesta.size() == _secuencia.size():
 				_validar_secuencia()
@@ -565,6 +618,8 @@ func _nombre_tipo_puzzle() -> String:
 			return "MEMORIA VISUAL"
 		"codigo":
 			return "CÓDIGO DE SEGURIDAD"
+		"diagnostico":
+			return "DIAGNÓSTICO DE BUSES"
 		_:
 			return "SISTEMA DE ACCESO"
 

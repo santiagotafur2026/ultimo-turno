@@ -1,6 +1,7 @@
 extends Node3D
 
 const REGISTRAR_CORRER = true
+const CINEMATICA_SCRIPT = preload("res://cinematica_inicio.gd")
 
 var particulas_polvo: CPUParticles3D
 var luz_principal_node: OmniLight3D
@@ -30,6 +31,12 @@ func _ready():
 	_crear_particulas_atmosfericas()
 	manager = get_node_or_null("GameManager")
 	_construir_nivel_protocolo()
+	_iniciar_cinematica_inicio()
+
+func _iniciar_cinematica_inicio() -> void:
+	get_tree().paused = true
+	var cinematica := CINEMATICA_SCRIPT.new()
+	add_child(cinematica)
 
 func _registrar(nombre: String, teclas: Array):
 	if InputMap.has_action(nombre):

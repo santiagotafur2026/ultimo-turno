@@ -21,13 +21,9 @@ const COL_CONSOLA := Color(0.09, 0.145, 0.18)
 const COL_ESTRUCTURA := Color(0.16, 0.25, 0.29)
 const COL_TEXTO := Color(0.89, 0.95, 0.98)
 const COL_VERDE := Color(0.2, 0.78, 0.72)
-const COL_NARANJA := Color(0.96, 0.57, 0.22)
-const COL_ROJO := Color(0.9, 0.24, 0.2)
 
 # Mismos colores en formato BBCode para el RichTextLabel
 const V := "[color=#35cfc0]"
-const N := "[color=#f59b45]"
-const R := "[color=#e65350]"
 const FIN := "[/color]"
 
 # Se debe asignar ANTES de añadir el nodo al arbol (add_child).
@@ -117,139 +113,30 @@ func _terminar() -> void:
 func _construir_pasos() -> void:
 	_pasos = [
 		{
-			"titulo": "Bienvenida",
-			"ilustracion": "bienvenida",
-			"texto": "[b]ÚLTIMO TURNO[/b]\n\n"
-				+ "Bienvenido a la sala de control.\n\n"
-				+ "Esta guía rápida te explica de qué trata el juego, cómo se maneja y cómo conseguir la victoria.\n\n"
-				+ "Puedes avanzar con [b]Siguiente[/b], volver con [b]Anterior[/b] o saltarla cuando quieras.",
-		},
-		{
-			"titulo": "¿De qué trata?",
-			"ilustracion": "sala",
-			"texto": "Estás dentro de la instalación subterránea [b]Protocolo de Contención[/b], en primera persona.\n\n"
-				+ "Los cuatro paneles críticos están distribuidos estratégicamente por los diferentes sectores:\n"
-				+ "• [b]⚡ Energía[/b] — Sector 02: Cámara del Reactor (Norte)\n"
-				+ "• [b]🫁 Soporte Vital[/b] — Sector 03: Subestación Eléctrica (Este)\n"
-				+ "• [b]❄ Refrigeración[/b] — Sector 04: Complejo Criogénico (Oeste)\n"
-				+ "• [b]📡 Comunicaciones[/b] — Sector 05: Sala de Seguridad (Sur)\n\n"
-				+ "Los cuatro se [b]calientan solos[/b] sin parar. Utiliza los corredores y atajos para desplazarte y mantenerlos en marcha.",
-		},
-		{
-			"titulo": "Objetivo principal",
+			"titulo": "Aguanta 05:00",
 			"ilustracion": "objetivo",
-			"texto": "[b]Sobrevive hasta que el reloj llegue a 00:00.[/b]\n\n"
-				+ "El turno dura [b]5 minutos[/b]. El reloj de la pared cuenta hacia atrás y parpadea en rojo en los últimos 30 segundos.\n\n"
-				+ "Si llega a cero con la sala en pie, el reinicio se completa y " + V + "ganas" + FIN + ".",
+			"texto": "Mantén operativos los cuatro paneles. Todos se calientan con el tiempo.",
 		},
 		{
-			"titulo": "¿Cómo se juega?",
+			"titulo": "Estabiliza los paneles",
 			"ilustracion": "partida",
-			"texto": "1. Cada panel muestra su temperatura en un texto y en su dial.\n\n"
-				+ "2. [b]Todos suben solos[/b], y cada minuto que pasa suben más rápido.\n\n"
-				+ "3. Acércate a un panel y [b]mantén el clic izquierdo[/b] para enfriarlo.\n\n"
-				+ "4. Si un panel llega a [b]100°[/b], se apaga: tendrás que reiniciarlo.",
+			"texto": "Acércate y mantén [b]clic izquierdo[/b] para enfriar. Si llega a 100°, mantén [b]E[/b] para reiniciarlo.",
 		},
 		{
-			"titulo": "Controles",
+			"titulo": "Muévete y actúa",
 			"ilustracion": "controles",
-			"texto": "[b]W A S D[/b] o [b]flechas[/b]: moverte\n"
-				+ "[b]Ratón[/b]: mirar a tu alrededor\n"
-				+ "[b]Shift[/b]: correr\n"
-				+ "[b]Clic izquierdo[/b] (mantener): enfriar el panel cercano\n"
-				+ "[b]Clic derecho[/b] (mantener): apuntar / acercar la vista\n"
-				+ "[b]E[/b] (pulsar): recoger o devolver herramienta; abrir paneles de acceso\n"
-				+ "[b]E[/b] (mantener): reiniciar un panel apagado\n"
-				+ "[b]Q[/b]: usar herramienta equipada (llave inglesa o extintor)\n"
-				+ "[b]F[/b]: pedir ayuda por radio\n"
-				+ "[b]Enter[/b]: reintentar cuando termina la partida\n"
-				+ "[b]Esc[/b]: liberar el cursor del ratón",
+			"texto": "[b]WASD[/b] mover · [b]Ratón[/b] mirar · [b]Shift[/b] correr\n"
+				+ "[b]E[/b] usar · [b]Q[/b] herramienta · [b]F[/b] auxilio (una vez)",
 		},
 		{
-			"titulo": "Accesos y atajos",
+			"titulo": "Observa y resuelve",
 			"ilustracion": "mecanicas",
-			"texto": "Las puertas de los sectores tienen [b]paneles de seguridad[/b]. Acércate a uno y pulsa [b]E[/b] para iniciar su protocolo.\n\n"
-				+ "Los controles pueden pedir:\n"
-				+ "• repetir una [b]secuencia numérica[/b], de colores o símbolos;\n"
-				+ "• girar pistas para completar un [b]circuito[/b];\n"
-				+ "• ajustar canales de [b]energía[/b];\n"
-				+ "• resolver operaciones para introducir un [b]código[/b].\n\n"
-				+ "Al superar el protocolo, la puerta queda habilitada. Mantente fuera de su zona hasta que se abra por completo. Después se cerrará sola.",
+			"texto": "Pulsa [b]E[/b] en una puerta para resolver su acceso. [b]Espacio[/b] purga al acertar en verde; elimina sanguijuelas con la llave y [b]Q[/b].",
 		},
 		{
-			"titulo": "Mecánicas básicas",
-			"ilustracion": "mecanicas",
-			"texto": "[b]Colores del panel:[/b]\n"
-				+ V + "verde" + FIN + " menos de 50° · " + N + "naranja" + FIN + " desde 50° · " + R + "rojo" + FIN + " desde 90° (el LED parpadea).\n\n"
-				+ "[b]Enfriar:[/b] debes estar [b]muy cerca[/b] de un panel encendido. Solo afecta al panel más cercano.\n\n"
-				+ "[b]Reiniciar:[/b] cerca de un panel apagado, mantén [b]E[/b] durante 2 segundos. Vuelve a funcionar a 35°.\n\n"
-				+ "[b]Alarmas:[/b] cada panel emite un sonido desde los 70°, más fuerte cuanto más se calienta.",
-		},
-		{
-			"titulo": "Purga crítica de enfriamiento",
-			"ilustracion": "mecanicas",
-			"texto": "Mientras mantienes el [b]clic izquierdo[/b] sobre un panel, aparece una " + V + "barra con un indicador en movimiento" + FIN + ".\n\n"
-				+ "• El indicador oscila de un lado a otro sobre la barra.\n"
-				+ "• Hay una " + V + "zona verde" + FIN + " marcada en la barra.\n\n"
-				+ "[b]¿Cómo funciona?[/b]\n"
-				+ "Suelta el clic en el momento exacto en que el indicador esté dentro de la " + V + "zona verde" + FIN + ".\n\n"
-				+ V + "✔ Acierto:" + FIN + " purga instantánea de [b]−30°C[/b] en ese panel.\n"
-				+ R + "✘ Fallo:" + FIN + " chispazo eléctrico — quedas [b]aturdido 1,2 segundos[/b] sin poder actuar.\n\n"
-				+ "La zona verde cambia de posición después de cada intento.",
-		},
-		{
-			"titulo": "Sanguijuelas térmicas",
-			"ilustracion": "mecanicas",
-			"texto": "Con el tiempo aparecen [b]sanguijuelas térmicas[/b]: pequeños parásitos que se adhieren al panel más caliente.\n\n"
-				+ "• Mientras están adheridas, " + R + "bloquean el enfriamiento normal" + FIN + " de ese panel y elevan su temperatura rápidamente.\n\n"
-				+ "[b]¿Cómo eliminarlas?[/b]\n"
-				+ "1. Recoge la [b]llave inglesa[/b] de la pared (pulsa [b]E[/b] cerca de su estación).\n"
-				+ "2. Acércate al panel afectado.\n"
-				+ "3. Pulsa [b]Q[/b] para golpear y destruir la sanguijuela.\n\n"
-				+ N + "⚠ Actúa rápido:" + FIN + " cuanto más tiempo permanezcan, más temperatura acumulan.",
-		},
-		{
-			"titulo": "Extintor de CO₂",
-			"ilustracion": "mecanicas",
-			"texto": "En la pared hay un [b]extintor de CO₂[/b] como recurso de emergencia.\n\n"
-				+ "• Recógelo pulsando [b]E[/b] cerca de su estación.\n"
-				+ "• Acércate a un panel en situación crítica y pulsa [b]Q[/b] para disparar una ráfaga.\n"
-				+ "• La ráfaga reduce [b]−35°C[/b] al instante en ese panel.\n\n"
-				+ N + "⚠ Solo tiene 3 cargas." + FIN + " Una vez agotado no se recarga durante la partida.\n\n"
-				+ "[b]Consejo:[/b] guárdalo para emergencias reales, cuando un panel está al límite y no tienes tiempo de enfriarlo a mano.",
-		},
-		{
-			"titulo": "Cómo ganar",
+			"titulo": "Ya estás listo",
 			"ilustracion": "ganar",
-			"texto": "• [b]Vigila los diales[/b] y atiende primero el panel más caliente.\n\n"
-				+ "• [b]No esperes al 100°[/b]: enfría antes de que llegue al rojo.\n\n"
-				+ "• Usa la [b]purga crítica[/b] para bajar temperatura rápido cuando el panel está en zona peligrosa.\n\n"
-				+ "• [b]Elimina las sanguijuelas[/b] antes de que bloqueen el panel demasiado tiempo.\n\n"
-				+ "• Reserva el [b]extintor[/b] para situaciones críticas; úsalo con cabeza.\n\n"
-				+ "• [b]F[/b] pide un soplado de emergencia (−25° a todos los paneles activos) — solo se puede usar [b]una vez[/b].",
-		},
-		{
-			"titulo": "Qué debes evitar",
-			"ilustracion": "evitar",
-			"texto": R + "Perderás" + FIN + " si ocurre alguna de estas cosas:\n\n"
-				+ "• [b]Sala colapsada:[/b] cada panel que se apaga resta integridad. Al llegar a 0, se acaba.\n\n"
-				+ "• [b]Aire agotado:[/b] con Soporte Vital apagado tu vida baja sin parar.\n\n"
-				+ "• [b]Energía caída:[/b] se apaga la iluminación principal y queda la luz roja de emergencia.\n\n"
-				+ "• [b]Refrigeración caída:[/b] todos los paneles reciben una sobretasa adicional de calor.\n\n"
-				+ "• [b]Comunicaciones caídas:[/b] los diales pierden la señal y no podrás pedir ayuda por radio.\n\n"
-				+ "• [b]Fallo de purga crítica[/b] en mal momento: el aturdimiento puede costarte un panel.\n\n"
-				+ "• Dejar que se calienten todos a la vez: solo puedes enfriar el panel más cercano.",
-		},
-		{
-			"titulo": "¡A comenzar!",
-			"ilustracion": "comenzar",
-			"texto": "Ya sabes lo esencial:\n\n"
-				+ "• Aguanta [b]5 minutos[/b].\n"
-				+ "• [b]Enfría[/b] los paneles y usa la [b]purga crítica[/b] para bajar temperatura rápido.\n"
-				+ "• [b]Elimina sanguijuelas[/b] con la llave inglesa antes de que bloqueen el panel.\n"
-				+ "• Usa el [b]extintor[/b] solo en emergencias reales.\n"
-				+ "• [b]Reinicia[/b] los paneles apagados cuanto antes.\n\n"
-				+ V + "Pulsa el botón cuando estés listo." + FIN,
+			"texto": "Prioriza el panel más caliente. Si uno cae, baja la integridad de la sala.",
 		},
 	]
 
